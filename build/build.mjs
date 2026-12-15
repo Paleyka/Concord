@@ -208,8 +208,9 @@ function layout({ r = '', title, desc, active = '', body, bodyClass = '', canoni
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(fullTitle)}</title>
+<meta name="claude:search" content="Многостраничный корпоративный сайт рекламно-производственной компании CONCORD: брендированная, сувенирная и корпоративная продукция для бизнеса. Темно-синий премиальный дизайн с крупными иллюстрациями продукции, каталог с фильтрами и поиском, карточки товаров с формой расчета тиража, услуги нанесения, кейсы и контакты. B2B-сайт производственной компании, лендинг и каталог мерча.">
 <meta name="description" content="${esc(desc || 'CONCORD — рекламно-производственная компания из Усть-Каменогорска. 20 лет опыта. Брендированная, сувенирная и корпоративная продукция для бизнеса под ключ.')}">
 <meta name="theme-color" content="#07152B">
 <meta property="og:title" content="${esc(fullTitle)}">
