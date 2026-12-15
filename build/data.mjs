@@ -76,14 +76,20 @@ export const categories = [
 ];
 
 /* ------------------------------------------------------------------ */
+import { extraProducts } from './catalog-extra.mjs';
+
 export const COLORS = {
   navy: ['Темно-синий', '#0B1F3F'], blue: ['Синий', '#1E50D6'], white: ['Белый', '#FFFFFF'], black: ['Черный', '#111827'],
   gray: ['Серый', '#8E9BAE'], silver: ['Серебристый', '#C9D2DE'], graphite: ['Графит', '#2B3546'], natural: ['Натуральный', '#EDE8DE'],
-  red: ['Красный', '#B42318'], green: ['Зеленый', '#1F5F46'],
+  red: ['Красный', '#B42318'], green: ['Темно-зеленый', '#1F5F46'],
+  grass: ['Зеленый', '#2E9E4F'], lime: ['Светло-зеленый', '#8CC63F'], orange: ['Оранжевый', '#EF7D22'], yellow: ['Желтый', '#F5C518'],
+  purple: ['Фиолетовый', '#6B3FA0'], skyblue: ['Голубой', '#5BB4E5'], pink: ['Розовый', '#E85A9B'], brown: ['Коричневый', '#7A4E2D'],
+  beige: ['Бежевый', '#D9C6A5'], burgundy: ['Бордовый', '#7A1F2B'], teal: ['Бирюзовый', '#14A3A0'], lightgray: ['Светло-серый', '#D5DAE1'],
+  clear: ['Прозрачный', '#F4F7FA'], gold: ['Золотистый', '#C9A44C'], bronze: ['Бронзовый', '#9C6B3C'],
 };
 const col = (...k) => k.map((c) => ({ key: c, name: COLORS[c][0], hex: COLORS[c][1] }));
 
-export const products = [
+const baseProducts = [
   // Корпоративные подарки
   { slug: 'podarochnyj-nabor-executive', photo: 'case-box', cat: 'gifts', name: 'Подарочный набор Executive', img: 'giftset', bg: 'dark',
     desc: 'Набор руководителя: ежедневник, металлическая ручка, термокружка, термос и power bank в фирменной коробке с ложементом. Состав и упаковка адаптируются под бюджет и задачу.',
@@ -190,6 +196,9 @@ export const products = [
     colors: col('silver', 'navy'), materials: ['Оптическое стекло', 'Металл / камень (подставка)'],
     methods: ['laser', 'uv'], min: 5, lead: '5–10 рабочих дней', tags: [] },
 ];
+
+// Основные позиции + импортированный ассортимент поставщика (без цен)
+export const products = [...baseProducts, ...extraProducts.map((p) => ({ ...p, colors: col(...p.colors) }))];
 
 /* ------------------------------------------------------------------
    КЕЙСЫ. Ниже — демонстрационные примеры, показывающие формат подачи.

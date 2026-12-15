@@ -74,7 +74,8 @@ function buildImages() {
   write('favicon.svg', `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#0F1B2D"/><g transform="translate(-6 2) scale(1) rotate(-12 38 30)"><path fill="#D5DAE1" fill-rule="evenodd" d="M38 13c19.3 0 35 7.6 35 17s-15.7 17-35 17S3 39.4 3 30s15.7-17 35-17Zm4 5.5c-15.5 0-28 5.4-28 11.5 0 5.2 9 9.4 21 10.4-9-2-15-5.6-15-9.4 0-5.6 12-10.5 27-10.5 7.4 0 14 1.2 18.6 3.1C64.8 20.4 54 18.5 42 18.5Z"/></g></svg>`);
 }
 const ph = (name) => `assets/img/photo/${name}.webp`;
-const pimg = (p, v) => (!v && p.photo ? ph(p.photo) : `assets/img/p/${p.img}-${v || p.bg}.svg`);
+const gimg = (name) => `assets/img/g/${name}.webp`;
+const pimg = (p, v) => (!v && p.photos?.length ? gimg(p.photos[0]) : !v && p.photo ? ph(p.photo) : `assets/img/p/${p.img}-${v || p.bg}.svg`);
 const catImg = (c) => (c.photo ? ph(c.photo) : `assets/img/c/${c.slug}.svg`);
 const methodImg = (k) => (methods[k].photo ? ph(methods[k].photo) : `assets/img/t/${methods[k].img}.svg`);
 const caseImg = (c) => (c.photo ? ph(c.photo) : `assets/img/case/${c.img}.svg`);
@@ -308,14 +309,14 @@ const sectionHead = ({ eyebrow, title, text = '', link = '', light = false }) =>
 
 function productCard(r, p) {
   const c = catBySlug[p.cat];
-  const search = [p.name, c.name, p.desc, ...p.materials, ...p.methods.map((m) => methods[m].name), ...(p.tags || [])].join(' ').toLowerCase();
-  return `<article class="pcard reveal" data-product data-cat="${p.cat}" data-methods="${p.methods.join(' ')}" data-min="${p.min}" data-search="${esc(search)}">
+  const search = [p.name, c.name, p.sub || '', p.sub ? '' : p.desc, ...p.materials, ...p.methods.map((m) => methods[m].name), ...(p.tags || [])].join(' ').toLowerCase();
+  return `<article class="pcard reveal" data-product data-cat="${p.cat}" data-sub="${esc(p.sub || '')}" data-methods="${p.methods.join(' ')}" data-min="${p.min}" data-search="${esc(search)}">
   <a class="pcard__media" href="${r}product/${p.slug}.html">
-    <img src="${r}${pimg(p)}" alt="${esc(p.name)}" loading="lazy" decoding="async" width="800" height="800">
-    ${p.tags?.length ? `<span class="pcard__tag">${p.tags[0]}</span>` : ''}
+    <img src="${r}${pimg(p)}" alt="${esc(p.name)}" loading="lazy" decoding="async" width="800" height="800"${p.photos?.length ? ' class="is-photo"' : ''}>
+    ${p.tags?.length ? `<span class="pcard__tag">${esc(p.tags[0])}</span>` : ''}
   </a>
   <div class="pcard__body">
-    <p class="pcard__cat">${c.name}</p>
+    <p class="pcard__cat">${esc(p.sub || c.name)}</p>
     <h3 class="pcard__title"><a href="${r}product/${p.slug}.html">${esc(p.name)}</a></h3>
     <dl class="pcard__meta">
       <div><dt>Тираж</dt><dd>от ${p.min} шт.</dd></div>
@@ -649,7 +650,7 @@ ${ctaSection(r)}
 function catalogPage() {
   const r = '';
   const body = `
-${pageHero(r, { trail: [[null, 'Каталог']], eyebrow: `${products.length} позиций · 8 направлений`, title: 'Каталог продукции',
+${pageHero(r, { trail: [[null, 'Каталог']], eyebrow: `${products.length} ${plural(products.length, ['позиция', 'позиции', 'позиций'])} · 8 направлений`, title: 'Каталог продукции',
     lead: 'Цены рассчитываются под тираж, технологию нанесения и сроки. Выберите продукцию — подготовим предложение с визуализацией.' })}
 <section class="section section--tight">
   <div class="container">
@@ -685,6 +686,7 @@ ${pageHero(r, { trail: [[null, 'Каталог']], eyebrow: `${products.length} 
       <div class="pgrid" data-catalog-grid>
         ${products.map((p) => productCard(r, p)).join('')}
       </div>
+      <div class="pager-more" data-more-wrap hidden><button class="btn btn--ghost-dark btn--lg" type="button" data-more>Показать ещё</button></div>
       <div class="catalog__empty" data-catalog-empty hidden>
         <h3 class="h4">Ничего не найдено</h3>
         <p>Мы работаем с тысячами позиций от поставщиков и можем изготовить изделие индивидуально. Опишите задачу — подберем решение.</p>
@@ -695,6 +697,13 @@ ${pageHero(r, { trail: [[null, 'Каталог']], eyebrow: `${products.length} 
 </section>
 ${ctaSection(r, { title: 'Не нашли нужную позицию?', text: 'В каталоге — основные позиции. Под ваш запрос подберем продукцию из тысяч вариантов поставщиков или изготовим индивидуально.' })}`;
   write('catalog.html', layout({ r, title: 'Каталог продукции', active: 'catalog', body, canonical: 'catalog.html', desc: 'Каталог сувенирной и корпоративной продукции CONCORD: подарки, одежда, посуда, канцелярия, техника, упаковка. Расчет тиража под ваш бренд.' }));
+}
+
+function subcats(list) {
+  const counts = new Map();
+  list.forEach((p) => { if (p.sub) counts.set(p.sub, (counts.get(p.sub) || 0) + 1); });
+  if (counts.size < 2) return '';
+  return `<div class="tags subcats" role="group" aria-label="Подкатегории"><button type="button" data-sub="" aria-pressed="true">Все<em>${list.length}</em></button>${[...counts].sort((a, b) => b[1] - a[1]).map(([n, k]) => `<button type="button" data-sub="${esc(n)}" aria-pressed="false">${esc(n)}<em>${k}</em></button>`).join('')}</div>`;
 }
 
 function categoryPage(c) {
@@ -728,7 +737,11 @@ ${isCustom ? `
       <p class="catalog__count">${list.length} ${plural(list.length, ['позиция', 'позиции', 'позиций'])} · доступны дополнительные модели под запрос</p>
       <a class="link-arrow" href="${r}catalog.html">Весь каталог ${I.arrow}</a>
     </div>
-    <div class="pgrid">${list.map((p) => productCard(r, p)).join('')}</div>
+    <div data-pager>
+      ${subcats(list)}
+      <div class="pgrid" data-pager-grid>${list.map((p) => productCard(r, p)).join('')}</div>
+      <div class="pager-more" data-more-wrap hidden><button class="btn btn--ghost-dark btn--lg" type="button" data-more>Показать ещё</button></div>
+    </div>
   </div>
 </section>
 <section class="section">
@@ -747,37 +760,41 @@ function productPage(p) {
   const r = '../';
   const c = catBySlug[p.cat];
   const alt = p.bg === 'dark' ? 'light' : 'dark';
-  const gallery = [
+  const gallery = p.photos?.length ? [
+    ...p.photos.map((f, i) => [`${r}${gimg(f)}`, i ? `${p.name} — фото ${i + 1}` : p.name]),
+    ...p.methods.slice(0, 1).map((m) => [`${r}${methodImg(m)}`, `Пример нанесения: ${methods[m].name}`]),
+  ] : [
     [`${r}${pimg(p)}`, p.name],
     [`${r}${pimg(p, alt)}`, `${p.name} — второй ракурс`],
     ...p.methods.slice(0, 2).map((m) => [`${r}${methodImg(m)}`, `Пример нанесения: ${methods[m].name}`]),
   ];
   const related = products.filter((x) => x.cat === p.cat && x.slug !== p.slug).concat(products.filter((x) => x.cat !== p.cat)).slice(0, 4);
-  const ld = { '@context': 'https://schema.org', '@type': 'Product', name: p.name, description: p.desc, category: c.name, brand: { '@type': 'Brand', name: 'CONCORD' } };
+  const ld = { '@context': 'https://schema.org', '@type': 'Product', name: p.name, description: p.desc, category: c.name, brand: { '@type': 'Brand', name: (p.specs || []).find(([k]) => k === 'Бренд')?.[1] || 'CONCORD' } };
   const body = `
 <section class="product">
   <div class="container">
     ${breadcrumb(r, [['catalog.html', 'Каталог'], [`catalog/${c.slug}.html`, c.name], [null, p.name]])}
     <div class="product__grid">
       <div class="gallery" data-gallery>
-        <div class="gallery__main"><img src="${gallery[0][0]}" alt="${esc(gallery[0][1])}" width="800" height="800" data-gallery-main fetchpriority="high"></div>
+        <div class="gallery__main"><img src="${gallery[0][0]}" alt="${esc(gallery[0][1])}" width="800" height="800" data-gallery-main fetchpriority="high"${p.photos?.length ? ' class="is-photo"' : ''}></div>
         <div class="gallery__thumbs">
           ${gallery.map(([src, a], i) => `<button type="button" class="gallery__thumb"${i === 0 ? ' aria-current="true"' : ''} data-src="${src}" data-alt="${esc(a)}" aria-label="${esc(a)}"><img src="${src}" alt="" loading="lazy" width="160" height="160"></button>`).join('')}
         </div>
       </div>
       <div class="product__info">
-        <p class="eyebrow">${c.name}</p>
+        <p class="eyebrow">${esc(p.sub ? `${c.name} · ${p.sub}` : c.name)}</p>
         <h1 class="h2">${esc(p.name)}</h1>
         <p class="product__desc">${esc(p.desc)}</p>
         <dl class="specs">
           <div><dt>Минимальный тираж</dt><dd>от ${p.min} шт.</dd></div>
           <div><dt>Срок производства</dt><dd>${p.lead}</dd></div>
-          <div class="specs__wide"><dt>Материалы</dt><dd>${p.materials.join(', ')}</dd></div>
+          ${(p.specs || []).map(([k, v]) => `<div class="specs__wide"><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}
+          ${p.materials.length ? `<div class="specs__wide"><dt>Материалы</dt><dd>${esc(p.materials.join(', '))}</dd></div>` : ''}
         </dl>
         <div class="product__block">
           <h2 class="label">Доступные цвета</h2>
-          <ul class="swatches">${p.colors.map((x) => `<li><span class="sw-${x.key}"></span>${x.name}</li>`).join('')}</ul>
-          <p class="hint">Возможен подбор цвета изделия и нанесения по Pantone — уточняйте под тираж.</p>
+          ${p.colors.length ? `<ul class="swatches">${p.colors.map((x) => `<li><span class="sw-${x.key}"></span>${x.name}</li>`).join('')}</ul>` : ''}
+          <p class="hint">${p.colors.length ? 'Возможен подбор цвета изделия и нанесения по Pantone — уточняйте под тираж.' : 'Доступные цвета уточняйте у менеджера — подберем под фирменный стиль.'}</p>
         </div>
         <div class="product__block">
           <h2 class="label">Способы нанесения</h2>
@@ -1005,7 +1022,7 @@ function notFound() {
 function searchIndex() {
   write('assets/js/search-index.json', JSON.stringify(products.map((p) => ({
     n: p.name, u: `product/${p.slug}.html`, c: catBySlug[p.cat].name, i: pimg(p),
-    s: [p.name, catBySlug[p.cat].name, p.desc, ...p.materials, ...p.methods.map((m) => methods[m].name), ...(p.tags || [])].join(' ').toLowerCase(),
+    s: [p.name, catBySlug[p.cat].name, p.sub || '', p.desc, ...p.materials, ...p.methods.map((m) => methods[m].name), ...(p.tags || [])].join(' ').toLowerCase(),
   }))));
 }
 

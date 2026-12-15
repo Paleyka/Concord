@@ -16,7 +16,7 @@ FROM gcr.io/distroless/nodejs22-debian13:nonroot@sha256:985b7a195968208e02e7af97
 WORKDIR /app
 COPY --from=build /app/dist ./dist
 COPY --from=build --chown=65532:65532 /data /data
-COPY build/data.mjs build/csp.mjs ./build/
+COPY build/data.mjs build/catalog-extra.mjs build/csp.mjs ./build/
 COPY server ./server
 COPY package.json ./
 ENV NODE_ENV=production \

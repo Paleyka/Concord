@@ -286,6 +286,32 @@
     });
   });
 
+  /* ---------- постраничный показ карточек ---------- */
+  const PAGE = 24;
+  const pager = (items, wrap) => {
+    const btn = wrap && $('[data-more]', wrap);
+    let limit = PAGE, matched = items;
+    const render = () => {
+      items.forEach((el) => (el.hidden = true));
+      matched.forEach((el, i) => { if (i < limit) { el.hidden = false; el.classList.add('is-in'); } });
+      if (wrap) wrap.hidden = matched.length <= limit;
+    };
+    if (btn) btn.addEventListener('click', () => { limit += PAGE; render(); });
+    return { set(list) { matched = list; limit = PAGE; render(); } };
+  };
+
+  $$('[data-pager]').forEach((box) => {
+    const items = $$('[data-product]', box);
+    const pg = pager(items, $('[data-more-wrap]', box));
+    const chips = $$('[data-sub]', box).filter((b) => b.tagName === 'BUTTON');
+    chips.forEach((b) => b.addEventListener('click', () => {
+      chips.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      const v = b.dataset.sub;
+      pg.set(v ? items.filter((el) => el.dataset.sub === v) : items);
+    }));
+    pg.set(items);
+  });
+
   /* ---------- каталог: фильтры и поиск ---------- */
   const catalog = $('[data-catalog]');
   if (catalog) {
@@ -294,6 +320,7 @@
     const count = $('[data-catalog-count]', catalog);
     const empty = $('[data-catalog-empty]', catalog);
     const filters = $('[data-filters]', catalog);
+    const pg = pager(items, $('[data-more-wrap]', catalog));
     const params = new URLSearchParams(location.search);
     if (params.get('q')) search.value = params.get('q');
     const wanted = (params.get('cat') || '').split(',').filter(Boolean);
@@ -304,16 +331,15 @@
       const cats = $$('input[name=cat]:checked', filters).map((i) => i.value);
       const ms = $$('input[name=method]:checked', filters).map((i) => i.value);
       const min = +($('input[name=min]:checked', filters)?.value || 0);
-      let n = 0;
-      items.forEach((el) => {
+      const shown = items.filter((el) => {
         const okQ = q.every((w) => el.dataset.search.includes(w));
         const okC = !cats.length || cats.includes(el.dataset.cat);
         const okM = !ms.length || ms.some((m) => el.dataset.methods.split(' ').includes(m));
         const okMin = !min || +el.dataset.min <= min;
-        const show = okQ && okC && okM && okMin;
-        el.hidden = !show;
-        if (show) { n++; el.classList.add('is-in'); }
+        return okQ && okC && okM && okMin;
       });
+      const n = shown.length;
+      pg.set(shown);
       count.textContent = n;
       empty.hidden = n > 0;
       const p = new URLSearchParams();
@@ -334,7 +360,8 @@
     $('[data-filters-open]', catalog).addEventListener('click', () => openF(true));
     $('[data-filters-close]', catalog).addEventListener('click', () => openF(false));
     document.addEventListener('click', (e) => { if (filters.classList.contains('is-open') && !filters.contains(e.target) && !e.target.closest('[data-filters-open]')) openF(false); });
-    if (params.toString()) { apply(); if (params.get('q')) document.getElementById('all')?.scrollIntoView(); }
+    apply();
+    if (params.get('q')) document.getElementById('all')?.scrollIntoView();
   }
 
   /* ---------- поиск в шапке ---------- */

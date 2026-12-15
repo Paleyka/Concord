@@ -779,3 +779,18 @@ figure { margin: 0; }
 .sw-navy { --c: #0B1F3F; } .sw-blue { --c: #1E50D6; } .sw-white { --c: #FFFFFF; } .sw-black { --c: #111827; }
 .sw-gray { --c: #8E9BAE; } .sw-silver { --c: #C9D2DE; } .sw-graphite { --c: #2B3546; } .sw-natural { --c: #EDE8DE; }
 .sw-red { --c: #B42318; } .sw-green { --c: #1F5F46; }
+
+/* Дополнительные цвета каталога */
+.sw-grass { --c: #2E9E4F; } .sw-lime { --c: #8CC63F; } .sw-orange { --c: #EF7D22; } .sw-yellow { --c: #F5C518; }
+.sw-purple { --c: #6B3FA0; } .sw-skyblue { --c: #5BB4E5; } .sw-pink { --c: #E85A9B; } .sw-brown { --c: #7A4E2D; }
+.sw-beige { --c: #D9C6A5; } .sw-burgundy { --c: #7A1F2B; } .sw-teal { --c: #14A3A0; } .sw-lightgray { --c: #D5DAE1; }
+.sw-clear { --c: #F4F7FA; } .sw-gold { --c: #C9A44C; } .sw-bronze { --c: #9C6B3C; }
+
+/* Подкатегории и «Показать ещё» */
+.subcats { margin-bottom: 24px; }
+.tags button { display: inline-block; padding: 8px 14px; border: 1px solid var(--line); background: #fff; font: inherit; font-size: 14px; font-weight: 600; color: var(--ink); cursor: pointer; transition: border-color .2s, background .2s, color .2s; }
+.tags button:hover { border-color: var(--ink); }
+.tags button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+.tags button em { font-style: normal; opacity: .55; margin-left: 6px; font-weight: 500; }
+.pager-more { display: flex; justify-content: center; margin-top: 40px; }
+.pcard__media img.is-photo, .gallery img.is-photo { object-fit: contain; background: #fff; }
