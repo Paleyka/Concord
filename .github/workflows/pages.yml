@@ -29,18 +29,12 @@ jobs:
       - run: npm test
       - run: npm run security:secrets
 
-  deploy:
+  build:
     needs: test
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
       contents: read
-      actions: read      # deploy-pages читает метаданные артефакта этого запуска
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -51,9 +45,23 @@ jobs:
       - run: node build/build.mjs
         env:
           CONCORD_API: ''
-      - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
+
+  # Отдельный job: артефакт должен быть виден API до запуска deploy-pages.
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      actions: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/configure-pages@v5
       - id: deployment
         uses: actions/deploy-pages@v4
