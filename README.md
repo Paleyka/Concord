@@ -42,3 +42,7 @@ npm run serve      # локальный просмотр dist/
 - Логотип в шапке и подвале — векторная перерисовка (`logoInline()` в `build/build.mjs`). Желательно получить исходный векторный логотип (SVG/AI/PDF) и подставить его. Круглый знак из присланного файла лежит в `src/assets/img/logo-badge.png`.
 - Шрифты: Montserrat (заголовки, капс) и Manrope (текст), подключены локально из `src/assets/fonts/`.
 - Чужие логотипы брендов и цифры из референсов (число клиентов, стран, сотрудников) на сайт намеренно не перенесены.
+
+## Публикация на GitHub Pages
+
+Сайт собирается и публикуется автоматически workflow `.github/workflows/pages.yml` при каждом push в рабочую ветку (или в `main`). Один раз включите Pages: Settings → Pages → Source: **GitHub Actions**. Адрес: https://paleyka.github.io/concord/
