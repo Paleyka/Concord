@@ -63,9 +63,26 @@ function buildImages() {
   write(`${dir}/hero.svg`, S.hero());
   write(`${dir}/logo-white.svg`, S.logo('#FFFFFF'));
   write(`${dir}/logo-navy.svg`, S.logo('#0B1F3F', '#1E50D6'));
-  write('favicon.svg', `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#0B1F3F"/>${S.mark(32, 32, 20, '#fff', 5.6)}<circle cx="32" cy="32" r="3" fill="#4A78F0"/></svg>`);
+  write('favicon.svg', `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#0F1B2D"/><g transform="translate(-6 2) scale(1) rotate(-12 38 30)"><path fill="#D5DAE1" fill-rule="evenodd" d="M38 13c19.3 0 35 7.6 35 17s-15.7 17-35 17S3 39.4 3 30s15.7-17 35-17Zm4 5.5c-15.5 0-28 5.4-28 11.5 0 5.2 9 9.4 21 10.4-9-2-15-5.6-15-9.4 0-5.6 12-10.5 27-10.5 7.4 0 14 1.2 18.6 3.1C64.8 20.4 54 18.5 42 18.5Z"/></g></svg>`);
 }
-const pimg = (p, v) => `assets/img/p/${p.img}-${v || p.bg}.svg`;
+const ph = (name) => `assets/img/photo/${name}.webp`;
+const pimg = (p, v) => (!v && p.photo ? ph(p.photo) : `assets/img/p/${p.img}-${v || p.bg}.svg`);
+const catImg = (c) => (c.photo ? ph(c.photo) : `assets/img/c/${c.slug}.svg`);
+const methodImg = (k) => (methods[k].photo ? ph(methods[k].photo) : `assets/img/t/${methods[k].img}.svg`);
+const caseImg = (c) => (c.photo ? ph(c.photo) : `assets/img/case/${c.img}.svg`);
+
+/* ---------- линейные иконки преимуществ ---------- */
+const ICON = {
+  years: '<svg class="i i-lg" viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="7" width="22" height="20" rx="1"/><path d="M5 12h22M11 4v5M21 4v5"/><text x="16" y="23.5" text-anchor="middle" font-size="8" font-weight="600" fill="currentColor" stroke="none" font-family="Montserrat, sans-serif">20</text></svg>',
+  layers: '<svg class="i i-lg" viewBox="0 0 32 32" aria-hidden="true"><path d="m16 5 12 6-12 6-12-6zM4 16l12 6 12-6M4 21l12 6 12-6"/></svg>',
+  diamond: '<svg class="i i-lg" viewBox="0 0 32 32" aria-hidden="true"><path d="M9 6h14l5 7-12 14L4 13zM4 13h24M12 6l4 21 4-21M9 6l3 7M23 6l-3 7"/></svg>',
+  scale: '<svg class="i i-lg" viewBox="0 0 32 32" aria-hidden="true"><path d="M9.5 16c-3.6-4.6-8-4.6-8 0s4.4 4.6 8 0 8.4-4.6 12.9 0c4.6 4.6 8.1 4.6 8.1 0s-3.5-4.6-8.1 0-9.3 4.6-12.9 0Z"/></svg>',
+  box: '<svg class="i i-lg" viewBox="0 0 32 32" aria-hidden="true"><path d="m16 4 11 5.5v13L16 28 5 22.5v-13zM5 9.5 16 15l11-5.5M16 15v13M10.5 6.8l11 5.5"/></svg>',
+  person: '<svg class="i i-lg" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="10" r="5"/><path d="M6 28c0-6 4.5-10 10-10s10 4 10 10"/></svg>',
+  gear: '<svg class="i i-lg" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="4.5"/><path d="M16 3v4M16 25v4M3 16h4M25 16h4M6.8 6.8l2.8 2.8M22.4 22.4l2.8 2.8M6.8 25.2l2.8-2.8M22.4 9.6l2.8-2.8"/></svg>',
+  hand: '<svg class="i i-lg" viewBox="0 0 32 32" aria-hidden="true"><path d="M3 14l6-5 6 3 4-2 10 5M3 14l9 9c1 1 2.5 1 3.5 0l9-8M12 17l3 3M15 15l4 4M18 13.5l4 4"/></svg>',
+};
+const ADV_ICONS = ['years', 'layers', 'diamond', 'scale', 'box', 'person'];
 
 /* ---------- общий layout ---------- */
 const NAV = [
@@ -77,21 +94,31 @@ const NAV = [
   ['contacts.html', 'Контакты', 'contacts'],
 ];
 
-function logoInline() {
-  return `<svg class="logo-svg" viewBox="0 0 236 44" aria-hidden="true">${S.mark(22, 22, 18, 'currentColor', 4.6)}<circle cx="22" cy="22" r="2.6" fill="#4A78F0"/><text x="52" y="27" fill="currentColor" font-weight="700" font-size="19" letter-spacing="4.6">CONCORD</text><text x="53" y="40" fill="currentColor" opacity=".55" font-weight="600" font-size="7.4" letter-spacing="5.4">GIFTS</text></svg>`;
+// Логотип CONCORD GIFTS: стремительный эллипс-«свуш» и курсивная надпись (векторная версия фирменного знака)
+function logoInline(id = 'lg') {
+  return `<svg class="logo-svg" viewBox="0 0 250 60" aria-hidden="true">
+  <defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F4F6F9"/><stop offset=".45" stop-color="#9AA3AF"/><stop offset=".6" stop-color="#E6EAEF"/><stop offset="1" stop-color="#6F7887"/></linearGradient></defs>
+  <g transform="rotate(-12 38 30)">
+    <path fill="url(#${id})" fill-rule="evenodd" d="M38 13c19.3 0 35 7.6 35 17s-15.7 17-35 17S3 39.4 3 30s15.7-17 35-17Zm4 5.5c-15.5 0-28 5.4-28 11.5 0 5.2 9 9.4 21 10.4-9-2-15-5.6-15-9.4 0-5.6 12-10.5 27-10.5 7.4 0 14 1.2 18.6 3.1C64.8 20.4 54 18.5 42 18.5Z"/>
+    <path fill="none" stroke="url(#${id})" stroke-width="3.2" stroke-linecap="round" d="M27 31c3-4.5 12-7.5 21-7 5.6.3 9.6 1.8 11.6 3.8"/>
+  </g>
+  <text x="78" y="36" fill="currentColor" font-family="Montserrat, Arial, sans-serif" font-style="italic" font-weight="700" font-size="27" letter-spacing="-.6">CONCORD</text>
+  <text x="114" y="53" fill="currentColor" font-family="Montserrat, Arial, sans-serif" font-weight="600" font-size="9.4" letter-spacing="7.2">GIFTS</text>
+</svg>`;
 }
 
 function header(r, active) {
   return `<header class="header" data-header>
   <div class="container header__inner">
-    <a class="logo" href="${r}index.html" aria-label="CONCORD — на главную">${logoInline()}</a>
+    <a class="logo" href="${r}index.html" aria-label="CONCORD GIFTS — на главную">${logoInline('lg-h')}</a>
+    <span class="header__tag">Корпоративные подарки<br>и брендированный мерч</span>
     <nav class="nav" aria-label="Основное меню">
       ${NAV.map(([h, t, k]) => `<a href="${r}${h}"${k === active ? ' aria-current="page"' : ''}>${t}</a>`).join('\n      ')}
     </nav>
     <div class="header__actions">
       <button class="icon-btn" type="button" data-search-open aria-label="Поиск по каталогу">${I.search}</button>
       <a class="icon-btn hide-sm" href="${waLink('Здравствуйте! Хочу обсудить заказ.')}" target="_blank" rel="noopener" aria-label="Написать в WhatsApp">${I.wa}</a>
-      <button class="btn btn--primary btn--sm header__cta" type="button" data-quote-open>Рассчитать заказ</button>
+      <button class="btn btn--line btn--sm header__cta" type="button" data-quote-open>Рассчитать заказ ${I.arrowUR}</button>
       <button class="burger" type="button" data-menu-toggle aria-label="Открыть меню" aria-expanded="false"><span></span><span></span></button>
     </div>
   </div>
@@ -101,9 +128,10 @@ function header(r, active) {
     ${NAV.map(([h, t], i) => `<a href="${r}${h}"><span>0${i + 1}</span>${t}</a>`).join('\n    ')}
   </nav>
   <div class="mobile-menu__foot">
-    <button class="btn btn--primary btn--block" type="button" data-quote-open>Рассчитать заказ</button>
+    <button class="btn btn--light btn--block" type="button" data-quote-open>Рассчитать заказ ${I.arrow}</button>
     <a class="btn btn--ghost btn--block" href="${waLink()}" target="_blank" rel="noopener">${I.wa} WhatsApp</a>
     <a class="mobile-menu__phone" href="tel:${site.phoneHref}">${site.phone}</a>
+    <p class="mobile-menu__geo">${I.pin} Усть-Каменогорск · Работаем по Казахстану</p>
   </div>
 </div>
 <div class="search-overlay" data-search hidden>
@@ -124,9 +152,9 @@ function footer(r) {
   <div class="container">
     <div class="footer__top">
       <div class="footer__brand">
-        <a class="logo" href="${r}index.html" aria-label="CONCORD">${logoInline()}</a>
+        <a class="logo" href="${r}index.html" aria-label="CONCORD GIFTS">${logoInline('lg-f')}</a>
         <p>Рекламно-производственная компания. Сувенирная, рекламная и корпоративная продукция для бизнеса. 20 лет опыта.</p>
-        <button class="btn btn--primary" type="button" data-quote-open>Рассчитать заказ</button>
+        <button class="btn btn--light" type="button" data-quote-open>Рассчитать заказ ${I.arrow}</button>
       </div>
       <div class="footer__col">
         <h4>Продукция</h4>
@@ -148,7 +176,8 @@ function footer(r) {
       </div>
     </div>
     <div class="footer__bottom">
-      <span>© ${new Date().getFullYear()} CONCORD. Усть-Каменогорск · Работаем по Казахстану</span>
+      <img class="footer__badge" src="${r}assets/img/logo-badge.png" alt="Знак CONCORD GIFTS" width="56" height="50" loading="lazy">
+      <span>© ${new Date().getFullYear()} CONCORD GIFTS · Усть-Каменогорск · Работаем по Казахстану</span>
       <span>Цены рассчитываются индивидуально и не являются публичной офертой</span>
     </div>
   </div>
@@ -203,22 +232,23 @@ function quoteModal() {
 }
 
 function layout({ r = '', title, desc, active = '', body, bodyClass = '', canonical = '' }) {
-  const fullTitle = title ? `${title} — CONCORD` : 'CONCORD — сувенирная и корпоративная продукция для бизнеса, Усть-Каменогорск';
+  const fullTitle = title ? `${title} — CONCORD GIFTS` : 'CONCORD GIFTS — корпоративные подарки и брендированная продукция, Усть-Каменогорск';
   return `<!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(fullTitle)}</title>
-<meta name="claude:search" content="Многостраничный корпоративный сайт рекламно-производственной компании CONCORD: брендированная, сувенирная и корпоративная продукция для бизнеса. Темно-синий премиальный дизайн с крупными иллюстрациями продукции, каталог с фильтрами и поиском, карточки товаров с формой расчета тиража, услуги нанесения, кейсы и контакты. B2B-сайт производственной компании, лендинг и каталог мерча.">
+<meta name="claude:search" content="Многостраничный корпоративный сайт рекламно-производственной компании CONCORD GIFTS: брендированная, сувенирная и корпоративная продукция для бизнеса. Премиальный дизайн в темно-синих, белых и серебристых тонах: архитектурные кадры, крупная типографика, предметная съемка продукции, каталог с фильтрами, карточки товаров с расчетом тиража, технологии нанесения, кейсы и контакты.">
 <meta name="description" content="${esc(desc || 'CONCORD — рекламно-производственная компания из Усть-Каменогорска. 20 лет опыта. Брендированная, сувенирная и корпоративная продукция для бизнеса под ключ.')}">
-<meta name="theme-color" content="#07152B">
+<meta name="theme-color" content="#0F1B2D">
 <meta property="og:title" content="${esc(fullTitle)}">
 <meta property="og:description" content="${esc(desc || 'Брендируем идеи. Создаем то, что запоминают.')}">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ru_KZ">
 ${canonical ? `<link rel="canonical" href="${site.url}/${canonical}">` : ''}
 <link rel="icon" href="${r}favicon.svg" type="image/svg+xml">
+<link rel="preload" href="${r}assets/fonts/montserrat-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="${r}assets/fonts/manrope-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${r}assets/css/style.css">
 <script>document.documentElement.classList.add('js')</script>
@@ -252,7 +282,7 @@ const pageHero = (r, { trail, eyebrow, title, lead, aside = '' }) => `<section c
         <h1 class="h1 reveal">${title}</h1>
         ${lead ? `<p class="page-hero__lead reveal">${lead}</p>` : ''}
       </div>
-      ${aside}
+      ${aside || `<div class="page-hero__dots" aria-hidden="true"><img src="${r}${ph('dots')}" alt="" width="740" height="250"></div>`}
     </div>
   </div>
 </section>`;
@@ -286,23 +316,18 @@ function productCard(r, p) {
 </article>`;
 }
 
-function categoryTiles(r, list = categories) {
-  // Редакционная сетка: крупные блоки разного размера
-  const layoutCls = ['t-7', 't-5', 't-5', 't-7', 't-4', 't-4', 't-4', 't-12'];
-  return `<div class="cat-grid">${list.map((c, i) => {
-    const count = products.filter((p) => p.cat === c.slug).length;
-    return `<a class="cat-tile ${layoutCls[i] || 't-4'}${c.slug === 'custom' ? ' cat-tile--wide' : ''} reveal" href="${r}catalog/${c.slug}.html">
-    <div class="cat-tile__media"><img src="${r}assets/img/c/${c.slug}.svg" alt="" loading="lazy" decoding="async" width="1200" height="900"></div>
-    <div class="cat-tile__body">
-      <span class="cat-tile__num">${String(i + 1).padStart(2, '0')}${count ? ` · ${count} ${plural(count, ['позиция', 'позиции', 'позиций'])} в каталоге` : ' · под ваш проект'}</span>
-      <h3>${c.name}</h3>
-      <p>${c.lead}</p>
-      <span class="cat-tile__arrow">${I.arrowUR}</span>
-    </div>
+function categoryTiles(r) {
+  const main = categories.slice(0, 6), extra = categories.slice(6);
+  const tile = (c, i, wide) => `<a class="cat-tile${wide ? ' cat-tile--wide' : ''} reveal" style="--d:${(i % 3) * 70}ms" href="${r}catalog/${c.slug}.html">
+    <img src="${r}${catImg(c)}" alt="" loading="lazy" decoding="async">
+    <span class="cat-tile__head"><span class="cat-tile__title">${c.name}</span>${I.arrow}</span>
+    <span class="cat-tile__foot"><span class="cat-tile__num">${String(i + 1).padStart(2, '0')}</span>${c.lead}</span>
   </a>`;
-  }).join('')}</div>`;
+  return `<div class="cat-grid">${main.map((c, i) => tile(c, i)).join('')}</div>
+<div class="cat-grid cat-grid--wide">${extra.map((c, i) => tile(c, i + 6, true)).join('')}</div>`;
 }
 
+// Вкладки технологий (страница «Производство»)
 function techShowcase(r) {
   const keys = Object.keys(methods);
   return `<div class="tech" data-tabs>
@@ -315,14 +340,32 @@ function techShowcase(r) {
   </ol>
   <div class="tech__stage">
     ${keys.map((k, i) => `<figure class="tech__panel" role="tabpanel" id="panel-${k}" aria-labelledby="tab-${k}" data-panel="${k}"${i ? ' hidden' : ''}>
-      <img src="${r}assets/img/t/${methods[k].img}.svg" alt="${methods[k].name}: пример нанесения" loading="lazy" decoding="async" width="1000" height="750">
+      <img src="${r}${methodImg(k)}" alt="${methods[k].name}: пример нанесения" loading="lazy" decoding="async">
       <figcaption><strong>${methods[k].name}</strong><span>${methods[k].fits}</span></figcaption>
     </figure>`).join('')}
   </div>
 </div>`;
 }
 
-const processBlock = (light = false) => `<ol class="process${light ? ' process--light' : ''}">
+// Технологии на главной: пять макро-кадров + остальные методы строкой
+function techColumns(r) {
+  const withPhoto = Object.keys(methods).filter((k) => methods[k].photo);
+  const rest = Object.keys(methods).filter((k) => !methods[k].photo);
+  return `<div class="techcols">
+  ${withPhoto.map((k, i) => `<a class="techcol reveal" style="--d:${i * 70}ms" href="${r}services.html#${k}">
+    <span class="techcol__num">${String(i + 1).padStart(2, '0')} /</span>
+    <span class="techcol__name">${methods[k].name}</span>
+    <span class="techcol__short">${methods[k].short}</span>
+    <span class="techcol__img"><img src="${r}${methodImg(k)}" alt="${methods[k].name}: результат нанесения" loading="lazy" decoding="async"></span>
+  </a>`).join('')}
+</div>
+<div class="techmore">
+  <span>Также:</span>
+  ${rest.map((k) => `<a href="${r}services.html#${k}">${methods[k].name}</a>`).join('')}
+</div>`;
+}
+
+const processBlock = () => `<ol class="process">
   ${steps.map(([t, d], i) => `<li class="process__step reveal" style="--d:${i * 80}ms">
     <span class="process__num">${String(i + 1).padStart(2, '0')}</span>
     <h3>${t}</h3>
@@ -330,14 +373,15 @@ const processBlock = (light = false) => `<ol class="process${light ? ' process--
   </li>`).join('')}
 </ol>`;
 
-function caseCard(r, c, i, big = true) {
+function caseCard(r, c, i) {
   return `<article class="case${i % 2 ? ' case--flip' : ''} reveal" id="${c.slug}">
   <div class="case__media">
-    <img src="${r}assets/img/case/${c.img}.svg" alt="${esc(c.title)}" loading="lazy" decoding="async" width="1200" height="900">
+    <img src="${r}${caseImg(c)}" alt="${esc(c.title)}" loading="lazy" decoding="async">
     ${c.demo && site.demoBadges ? '<span class="case__demo" title="Демонстрационный пример: замените реальным проектом">Пример оформления кейса</span>' : ''}
   </div>
   <div class="case__body">
-    <p class="case__client">${esc(c.client)} · ${esc(c.industry)}</p>
+    <span class="case__big" aria-hidden="true">${String(i + 1).padStart(2, '0')}</span>
+    <p class="case__client">Кейс · ${esc(c.client)}</p>
     <h3 class="h3">${esc(c.title)}</h3>
     <p class="case__task"><span>Задача</span>${esc(c.task)}</p>
     <div class="case__produced"><span>Произведено</span><ul>${c.produced.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>
@@ -346,7 +390,6 @@ function caseCard(r, c, i, big = true) {
       <div><dt>Срок</dt><dd>${esc(c.term)}</dd></div>
       <div class="case__meta-wide"><dt>Технологии</dt><dd>${c.methods.map((m) => methods[m].name).join(', ')}</dd></div>
     </dl>
-    ${big ? '' : ''}
   </div>
 </article>`;
 }
@@ -358,14 +401,17 @@ const clientsGrid = () => `<div class="clients">
 
 const advantagesBlock = () => `<div class="adv">
   ${advantages.map(([t, d], i) => `<div class="adv__item reveal" style="--d:${(i % 3) * 80}ms">
-    <span class="adv__num">${String(i + 1).padStart(2, '0')}</span>
+    <span class="adv__icon">${ICON[ADV_ICONS[i]]}</span>
     <h3>${t}</h3>
     <p>${d}</p>
   </div>`).join('')}
 </div>`;
 
+const featureRow = (items) => `<ul class="featrow">${items.map(([ic, t]) => `<li>${ICON[ic]}<span>${t}</span></li>`).join('')}</ul>`;
+
 function ctaSection(r, { title = 'Есть задача? Давайте обсудим.', text = 'Расскажите, какая продукция вам нужна, примерный тираж и сроки. Мы предложим несколько вариантов реализации.', id = 'request' } = {}) {
   return `<section class="cta" id="${id}">
+  <img class="cta__dots" src="${r}${ph('dots')}" alt="" aria-hidden="true" loading="lazy">
   <div class="container cta__grid">
     <div class="cta__intro">
       <p class="eyebrow eyebrow--light">Индивидуальный расчет</p>
@@ -400,6 +446,14 @@ const mapFrame = () => `<div class="map" data-map="${esc(site.mapEmbed)}">
   <button class="map__load" type="button" data-map-load>${I.pin}<span>Показать на карте</span><small>${site.address}</small></button>
 </div>`;
 
+const mosaic = (r, wide = false) => `<div class="mosaic${wide ? ' mosaic--wide' : ''}">
+  <figure class="mosaic__a reveal"><img src="${r}${ph('production')}" alt="Производство" loading="lazy"><figcaption>Производство</figcaption></figure>
+  <figure class="mosaic__b reveal"><img src="${r}${ph('t-silkscreen')}" alt="Печать" loading="lazy"><figcaption>Печать</figcaption></figure>
+  <figure class="mosaic__c reveal"><img src="${r}${ph('t-embroidery')}" alt="Вышивка" loading="lazy"><figcaption>Вышивка</figcaption></figure>
+  <figure class="mosaic__d reveal"><img src="${r}${ph('t-laser')}" alt="Нанесение логотипов" loading="lazy"><figcaption>Нанесение логотипов</figcaption></figure>
+  <figure class="mosaic__e reveal"><img src="${r}${ph('p-box')}" alt="Упаковка готовых заказов" loading="lazy"><figcaption>Упаковка заказов</figcaption></figure>
+</div>`;
+
 /* ================================================================
    СТРАНИЦЫ
 ================================================================ */
@@ -407,30 +461,48 @@ function home() {
   const r = '';
   const body = `
 <section class="hero">
-  <div class="hero__grid-lines" aria-hidden="true"></div>
-  <div class="container hero__inner">
-    <div class="hero__text">
-      <p class="eyebrow eyebrow--light hero__eyebrow"><span class="dot"></span>Рекламно-производственная компания · с 2006 года</p>
-      <h1 class="hero__title">Брендируем идеи.<br><span>Создаем то, что запоминают.</span></h1>
-      <p class="hero__lead">Сувенирная, рекламная и корпоративная продукция для бизнеса. 20 лет опыта. От идеи до готового тиража.</p>
-      <div class="hero__actions">
-        <button class="btn btn--primary btn--lg" type="button" data-quote-open>Рассчитать заказ ${I.arrow}</button>
-        <a class="btn btn--ghost btn--lg" href="catalog.html">Смотреть продукцию</a>
+  <div class="container">
+    <div class="hero__inner">
+      <h1 class="hero__title">
+        <span class="hero__l">Брендируем</span>
+        <span class="hero__l">идеи.</span>
+        <span class="hero__l silver">Создаем то, что</span>
+        <span class="hero__l silver">запоминают.</span>
+      </h1>
+      <div class="hero__side">
+        <p class="hero__lead">Сувенирная, рекламная и корпоративная продукция для бизнеса. 20 лет опыта. От идеи до готового тиража.</p>
+        <div class="hero__actions">
+          <button class="btn btn--primary btn--lg" type="button" data-quote-open>Рассчитать заказ ${I.arrow}</button>
+          <a class="link-arrow" href="catalog.html">Смотреть продукцию ${I.arrow}</a>
+        </div>
       </div>
-      <p class="hero__geo">${I.pin} Усть-Каменогорск · Работаем по Казахстану</p>
     </div>
-    <div class="hero__visual">
-      <img src="assets/img/hero.svg" alt="Брендированная коллекция CONCORD: ежедневник, ручка, термокружка, пакет, коробка, футболка, power bank, бутылка и подарочная коробка" width="960" height="820" fetchpriority="high" decoding="async">
-    </div>
+    <ul class="ticker" aria-label="Направления">
+      <li>Мерч и одежда</li><li>Бизнес-подарки</li><li>Мероприятия</li><li>Индивидуальный брендинг</li><li>B2B-поставки</li>
+    </ul>
   </div>
+</section>
+
+<section class="hero-photo" aria-label="CONCORD — Усть-Каменогорск">
+  <img src="${ph('hall')}" alt="Деловое пространство Усть-Каменогорска" width="1122" height="430" fetchpriority="high">
+  <p class="hero-photo__geo">${I.pin} Усть-Каменогорск · Работаем по Казахстану</p>
+</section>
+
+<section class="split">
+  <div class="split__panel">
+    <span class="split__rule"></span>
+    <p class="split__text">Брендированная продукция для бизнеса, который движется вперед</p>
+    <p class="split__sign"><strong>CONCORD</strong><span></span>с 2006 года</p>
+  </div>
+  <div class="split__media"><img src="${ph('hero-products')}" alt="Брендированная коллекция CONCORD GIFTS: термобутылка, кепка, кружка, коробка, ежедневник, ручка и флешка" width="741" height="469" loading="lazy"></div>
 </section>
 
 <section class="stats" aria-label="CONCORD в цифрах">
   <div class="container stats__grid">
-    <div class="stat reveal"><strong data-count="20">20</strong><span>лет<br>на рынке</span></div>
-    <div class="stat reveal" style="--d:80ms"><strong><span data-count="1000">1000</span>+</strong><span>реализованных<br>проектов</span></div>
-    <div class="stat reveal" style="--d:160ms"><strong>B2B</strong><span>работаем с корпоративными<br>клиентами</span></div>
-    <div class="stat reveal" style="--d:240ms"><strong>Под ключ</strong><span>от концепции<br>до производства</span></div>
+    <div class="stat reveal"><strong class="silver" data-count="20">20</strong><span>лет<br>на рынке</span></div>
+    <div class="stat reveal" style="--d:80ms"><strong class="silver"><span data-count="1000">1000</span>+</strong><span>реализованных<br>проектов</span></div>
+    <div class="stat reveal" style="--d:160ms"><strong class="silver">B2B</strong><span>работаем с корпоративными<br>клиентами</span></div>
+    <div class="stat reveal" style="--d:240ms"><strong class="silver">Под ключ</strong><span>от концепции<br>до производства</span></div>
   </div>
 </section>
 
@@ -448,27 +520,34 @@ function home() {
       </ul>
       <a class="link-arrow" href="about.html">О компании ${I.arrow}</a>
     </div>
-    <div class="mosaic">
-      <figure class="mosaic__a reveal"><img src="assets/img/s/production.svg" alt="Производство тиража" loading="lazy" width="1000" height="750"><figcaption>Производство</figcaption></figure>
-      <figure class="mosaic__b reveal"><img src="assets/img/s/printing.svg" alt="Печать" loading="lazy" width="1000" height="750"><figcaption>Печать</figcaption></figure>
-      <figure class="mosaic__c reveal"><img src="assets/img/s/embroidery.svg" alt="Вышивка" loading="lazy" width="1000" height="750"><figcaption>Вышивка</figcaption></figure>
-      <figure class="mosaic__d reveal"><img src="assets/img/s/logo.svg" alt="Нанесение логотипов" loading="lazy" width="1000" height="750"><figcaption>Нанесение логотипов</figcaption></figure>
-      <figure class="mosaic__e reveal"><img src="assets/img/s/packing.svg" alt="Упаковка готовых заказов" loading="lazy" width="1000" height="750"><figcaption>Упаковка заказов</figcaption></figure>
-    </div>
+    ${mosaic(r)}
   </div>
 </section>
 
 <section class="section section--gray" id="products">
   <div class="container">
-    ${sectionHead({ eyebrow: 'Продукция', title: 'Направления, с которыми мы работаем', text: 'Продукция, которой хочется пользоваться. Подбираем изделия под задачу, аудиторию и бюджет.', link: `<a class="btn btn--dark" href="catalog.html">Смотреть весь каталог ${I.arrow}</a>` })}
+    <div class="catalog-head">
+      <p class="caps">CONCORD<br>каталог продукции</p>
+      <h2 class="h2 reveal">Бизнес-подарки и брендированная продукция</h2>
+      <p class="catalog-head__side">Продукция, которой хочется пользоваться. Подбираем изделия под задачу, аудиторию и бюджет.</p>
+    </div>
     ${categoryTiles(r)}
+    <div class="center-row"><a class="btn btn--primary btn--lg" href="catalog.html">Смотреть весь каталог ${I.arrow}</a></div>
   </div>
 </section>
 
-<section class="section section--dark" id="technologies">
+<section class="techsec" id="technologies">
   <div class="container">
-    ${sectionHead({ eyebrow: 'Производство и технологии', title: 'Ваш бренд — на любой поверхности', text: 'Подбираем технологию нанесения под материал, тираж, бюджет и условия эксплуатации продукции.', link: `<a class="link-arrow link-arrow--light" href="services.html">Все услуги нанесения ${I.arrow}</a>`, light: true })}
-    ${techShowcase(r)}
+    <p class="eyebrow eyebrow--light">Производство и технологии</p>
+    <div class="techsec__head">
+      <h2 class="techsec__title reveal">Ваш бренд —<br>на любой поверхности</h2>
+      <p class="reveal">Подбираем технологию нанесения под материал, тираж, бюджет и условия эксплуатации продукции.</p>
+    </div>
+  </div>
+  <div class="techsec__photo"><img src="${ph('production')}" alt="Производственное пространство" loading="lazy"></div>
+  <div class="container">
+    ${techColumns(r)}
+    ${featureRow([['layers', 'Разные материалы'], ['gear', 'Точность нанесения'], ['diamond', 'Контроль качества'], ['scale', 'Большие тиражи'], ['box', 'Решения под ключ']])}
   </div>
 </section>
 
@@ -481,8 +560,8 @@ function home() {
 
 <section class="section section--gray" id="cases">
   <div class="container">
-    ${sectionHead({ eyebrow: 'Кейсы', title: 'Проекты, которыми мы гордимся', link: `<a class="btn btn--dark" href="cases.html">Все кейсы ${I.arrow}</a>` })}
-    <div class="cases">${cases.slice(0, 2).map((c, i) => caseCard(r, c, i)).join('')}</div>
+    ${sectionHead({ eyebrow: 'Проекты / Кейсы', title: 'Проекты, которыми мы гордимся', link: `<a class="link-arrow" href="cases.html">Все кейсы ${I.arrow}</a>` })}
+    <div class="cases">${cases.slice(0, 3).map((c, i) => caseCard(r, c, i)).join('')}</div>
   </div>
 </section>
 
@@ -501,17 +580,22 @@ function home() {
 </section>
 
 <section class="giftsets">
-  <div class="container giftsets__grid">
-    <div class="giftsets__visual reveal"><img src="assets/img/p/giftset-dark.svg" alt="Премиальный подарочный набор CONCORD" loading="lazy" width="1000" height="750"></div>
-    <div class="giftsets__text">
-      <p class="eyebrow eyebrow--light">Подарочные наборы</p>
-      <h2 class="h2 reveal">Корпоративный подарок, который хочется оставить себе</h2>
-      <p class="reveal">Собираем наборы под задачу: для руководителей, партнеров, новых сотрудников и юбилеев компании. Все предметы — в единой стилистике, с фирменной коробкой и ложементом.</p>
-      <ul class="giftsets__list reveal">
-        <li>Ежедневник</li><li>Металлическая ручка</li><li>Термокружка</li><li>Power bank</li><li>Сладости</li><li>Брендированная коробка</li>
-      </ul>
-      <button class="btn btn--primary btn--lg" type="button" data-quote-open data-quote-product="Подарочный набор">Собрать подарочный набор ${I.arrow}</button>
+  <div class="container">
+    <div class="giftsets__head">
+      <div>
+        <p class="eyebrow eyebrow--light">Подарочные наборы</p>
+        <h2 class="giftsets__title reveal">Корпоративный подарок, <span class="silver">который хочется оставить себе</span></h2>
+      </div>
+      <img class="giftsets__dots" src="${ph('dots')}" alt="" aria-hidden="true" loading="lazy">
     </div>
+    <ul class="giftsets__list">
+      <li>Ежедневник</li><li>Металлическая ручка</li><li>Термокружка</li><li>Power bank</li><li>Сладости</li><li>Брендированная коробка</li>
+    </ul>
+  </div>
+  <div class="giftsets__photo"><img src="${ph('giftset')}" alt="Премиальный подарочный набор CONCORD GIFTS: ежедневник, ручка, термобутылка, power bank в фирменной коробке" loading="lazy"></div>
+  <div class="container giftsets__foot">
+    <button class="btn btn--light btn--lg" type="button" data-quote-open data-quote-product="Подарочный набор">Собрать подарочный набор ${I.arrow}</button>
+    ${featureRow([['hand', 'Корпоративные решения'], ['layers', 'Индивидуальный брендинг'], ['diamond', 'Премиальное качество'], ['years', '20 лет опыта']])}
   </div>
 </section>
 
@@ -525,9 +609,9 @@ function home() {
       <a class="link-arrow" href="catalog/custom.html">Индивидуальные проекты ${I.arrow}</a>
     </div>
     <div class="custom__media">
-      <figure class="reveal"><img src="assets/img/c/custom.svg" alt="Разработка нестандартного изделия" loading="lazy" width="1200" height="900"><figcaption>Разработка конструкции</figcaption></figure>
-      <figure class="reveal"><img src="assets/img/p/award-dark.svg" alt="Награда по индивидуальному дизайну" loading="lazy" width="800" height="800"><figcaption>Награды</figcaption></figure>
-      <figure class="reveal"><img src="assets/img/t/fullcolor.svg" alt="Фирменная упаковка" loading="lazy" width="1000" height="750"><figcaption>Фирменная упаковка</figcaption></figure>
+      <figure class="reveal"><img src="${ph('case-laptop')}" alt="Концепция и визуализация проекта" loading="lazy"><figcaption>Концепция и визуализация</figcaption></figure>
+      <figure class="reveal"><img src="${ph('t-emboss')}" alt="Тиснение фирменного знака" loading="lazy"><figcaption>Тиснение</figcaption></figure>
+      <figure class="reveal"><img src="${ph('p-box')}" alt="Фирменная упаковка" loading="lazy"><figcaption>Фирменная упаковка</figcaption></figure>
     </div>
   </div>
 </section>
@@ -538,15 +622,17 @@ ${ctaSection(r)}
   <div class="container contacts-home__grid">
     <div>
       <p class="eyebrow">Контакты</p>
-      <h2 class="h2">CONCORD</h2>
+      <h2 class="h2">CONCORD GIFTS</h2>
       <p class="lead">Усть-Каменогорск, Казахстан</p>
       ${contactsList()}
     </div>
     ${mapFrame()}
   </div>
-</section>`;
-  write('index.html', layout({ r, body, canonical: '', bodyClass: 'page-home' }));
+</section>
+<div class="photo-strip"><img src="${ph('contacts-hall')}" alt="" loading="lazy"></div>`;
+  write('index.html', layout({ r, body, canonical: '', bodyClass: 'page-home head-light' }));
 }
+
 
 function catalogPage() {
   const r = '';
@@ -556,7 +642,7 @@ ${pageHero(r, { trail: [[null, 'Каталог']], eyebrow: `${products.length} 
 <section class="section section--tight">
   <div class="container">
     <div class="cat-strip">
-      ${categories.map((c) => `<a class="cat-strip__item" href="catalog/${c.slug}.html"><img src="assets/img/c/${c.slug}.svg" alt="" loading="lazy" width="1200" height="900"><span>${c.name}</span></a>`).join('')}
+      ${categories.map((c) => `<a class="cat-strip__item" href="catalog/${c.slug}.html"><img src="${catImg(c)}" alt="" loading="lazy"><span>${c.name}</span></a>`).join('')}
     </div>
   </div>
 </section>
@@ -606,7 +692,7 @@ function categoryPage(c) {
   const isCustom = c.slug === 'custom';
   const body = `
 ${pageHero(r, { trail: [['catalog.html', 'Каталог'], [null, c.name]], eyebrow: 'Каталог', title: c.name, lead: c.intro,
-    aside: `<div class="page-hero__media"><img src="${r}assets/img/c/${c.slug}.svg" alt="${esc(c.name)}" width="1200" height="900" fetchpriority="high"></div>` })}
+    aside: `<div class="page-hero__media"><img src="${r}${catImg(c)}" alt="${esc(c.name)}" fetchpriority="high"></div>` })}
 ${isCustom ? `
 <section class="section">
   <div class="container">
@@ -637,7 +723,7 @@ ${isCustom ? `
   <div class="container">
     ${sectionHead({ eyebrow: 'Нанесение', title: 'Технологии для этой категории', link: `<a class="link-arrow" href="${r}services.html">Подробнее об услугах ${I.arrow}</a>` })}
     <div class="method-chips">
-      ${usedMethods.map((m) => `<a class="method-chip reveal" href="${r}services.html#${m}"><img src="${r}assets/img/t/${methods[m].img}.svg" alt="" loading="lazy" width="1000" height="750"><span><strong>${methods[m].name}</strong>${methods[m].short}</span></a>`).join('')}
+      ${usedMethods.map((m) => `<a class="method-chip reveal" href="${r}services.html#${m}"><img src="${r}${methodImg(m)}" alt="" loading="lazy"><span><strong>${methods[m].name}</strong>${methods[m].short}</span></a>`).join('')}
     </div>
   </div>
 </section>`}
@@ -652,7 +738,7 @@ function productPage(p) {
   const gallery = [
     [`${r}${pimg(p)}`, p.name],
     [`${r}${pimg(p, alt)}`, `${p.name} — второй ракурс`],
-    ...p.methods.slice(0, 2).map((m) => [`${r}assets/img/t/${methods[m].img}.svg`, `Пример нанесения: ${methods[m].name}`]),
+    ...p.methods.slice(0, 2).map((m) => [`${r}${methodImg(m)}`, `Пример нанесения: ${methods[m].name}`]),
   ];
   const related = products.filter((x) => x.cat === p.cat && x.slug !== p.slug).concat(products.filter((x) => x.cat !== p.cat)).slice(0, 4);
   const ld = { '@context': 'https://schema.org', '@type': 'Product', name: p.name, description: p.desc, category: c.name, brand: { '@type': 'Brand', name: 'CONCORD' } };
@@ -713,7 +799,7 @@ function productPage(p) {
   <div class="container">
     ${sectionHead({ eyebrow: 'Нанесение', title: 'Как будет выглядеть ваш логотип' })}
     <div class="method-chips">
-      ${p.methods.map((m) => `<a class="method-chip reveal" href="${r}services.html#${m}"><img src="${r}assets/img/t/${methods[m].img}.svg" alt="" loading="lazy" width="1000" height="750"><span><strong>${methods[m].name}</strong>${methods[m].short}</span></a>`).join('')}
+      ${p.methods.map((m) => `<a class="method-chip reveal" href="${r}services.html#${m}"><img src="${r}${methodImg(m)}" alt="" loading="lazy"><span><strong>${methods[m].name}</strong>${methods[m].short}</span></a>`).join('')}
     </div>
   </div>
 </section>
@@ -724,7 +810,7 @@ function productPage(p) {
   </div>
 </section>
 <script type="application/ld+json">${JSON.stringify(ld)}</script>`;
-  write(`product/${p.slug}.html`, layout({ r, title: p.name, active: 'catalog', body, bodyClass: 'page-product', canonical: `product/${p.slug}.html`, desc: `${p.name} с логотипом. Минимальный тираж от ${p.min} шт., срок ${p.lead}. ${p.methods.map((m) => methods[m].name).join(', ')}.` }));
+  write(`product/${p.slug}.html`, layout({ r, title: p.name, active: 'catalog', body, bodyClass: 'page-product head-light', canonical: `product/${p.slug}.html`, desc: `${p.name} с логотипом. Минимальный тираж от ${p.min} шт., срок ${p.lead}. ${p.methods.map((m) => methods[m].name).join(', ')}.` }));
 }
 
 function servicesPage() {
@@ -744,7 +830,7 @@ ${pageHero(r, { trail: [[null, 'Услуги']], eyebrow: 'Услуги', title:
     ${sectionHead({ eyebrow: 'Технологии нанесения', title: 'Ваш бренд — на любой поверхности' })}
     <div class="methods">
       ${Object.entries(methods).map(([k, m], i) => `<article class="method reveal${i % 2 ? ' method--flip' : ''}" id="${k}">
-        <div class="method__media"><img src="assets/img/t/${m.img}.svg" alt="${m.name}: пример результата" loading="lazy" width="1000" height="750"></div>
+        <div class="method__media"><img src="${methodImg(k)}" alt="${m.name}: пример результата" loading="lazy"></div>
         <div class="method__body">
           <span class="method__num">${String(i + 1).padStart(2, '0')} / 09</span>
           <h3 class="h3">${m.name}</h3>
@@ -769,19 +855,19 @@ ${ctaSection(r)}`;
 function productionPage() {
   const r = '';
   const areas = [
-    ['Участок печати', 'Шелкография, DTF, термотрансфер и UV-печать. Нанесение на текстиль, сумки, твердые поверхности.', 's/printing'],
-    ['Участок вышивки', 'Вышивка логотипов на корпоративной одежде, кепках и аксессуарах.', 's/embroidery'],
-    ['Гравировка и тиснение', 'Лазерная гравировка металла, стекла и дерева, тиснение на коже и бумаге.', 't/laser'],
-    ['Комплектация и упаковка', 'Сборка наборов, упаковка в фирменные коробки, маркировка и подготовка к выдаче.', 's/packing'],
+    ['Участок печати', 'Шелкография, DTF, термотрансфер и UV-печать. Нанесение на текстиль, сумки, твердые поверхности.', 'photo/t-silkscreen.webp'],
+    ['Участок вышивки', 'Вышивка логотипов на корпоративной одежде, кепках и аксессуарах.', 'photo/t-embroidery.webp'],
+    ['Гравировка и тиснение', 'Лазерная гравировка металла, стекла и дерева, тиснение на коже и бумаге.', 'photo/t-laser.webp'],
+    ['Комплектация и упаковка', 'Сборка наборов, упаковка в фирменные коробки, маркировка и подготовка к выдаче.', 'photo/p-box.webp'],
   ];
   const body = `
 ${pageHero(r, { trail: [[null, 'Производство']], eyebrow: 'Производство', title: 'Знаем, как сделать большой тираж вовремя', lead: 'Собственные производственные участки и отлаженные процессы позволяют контролировать качество и сроки на каждом этапе.',
-    aside: `<div class="page-hero__media"><img src="assets/img/s/production.svg" alt="Производство тиража" width="1000" height="750" fetchpriority="high"></div>` })}
+    aside: `<div class="page-hero__media"><img src="${ph('production')}" alt="Производство тиража" fetchpriority="high"></div>` })}
 <section class="section">
   <div class="container">
     ${sectionHead({ eyebrow: 'Производственные участки', title: 'Все ключевые операции — под одним контролем' })}
     <div class="areas">
-      ${areas.map(([t, d, img], i) => `<article class="area reveal"><figure><img src="assets/img/${img}.svg" alt="${t}" loading="lazy" width="1000" height="750"></figure><div><span>${String(i + 1).padStart(2, '0')}</span><h3 class="h4">${t}</h3><p>${d}</p></div></article>`).join('')}
+      ${areas.map(([t, d, img], i) => `<article class="area reveal"><figure><img src="assets/img/${img}" alt="${t}" loading="lazy"></figure><div><span>${String(i + 1).padStart(2, '0')}</span><h3 class="h4">${t}</h3><p>${d}</p></div></article>`).join('')}
     </div>
   </div>
 </section>
@@ -849,13 +935,7 @@ ${pageHero(r, { trail: [[null, 'О компании']], eyebrow: 'О компа�
 </section>
 <section class="section section--gray">
   <div class="container">
-    <div class="mosaic mosaic--wide">
-      <figure class="mosaic__a reveal"><img src="assets/img/s/production.svg" alt="Производство" loading="lazy" width="1000" height="750"><figcaption>Производство</figcaption></figure>
-      <figure class="mosaic__b reveal"><img src="assets/img/s/printing.svg" alt="Печать" loading="lazy" width="1000" height="750"><figcaption>Печать</figcaption></figure>
-      <figure class="mosaic__c reveal"><img src="assets/img/s/embroidery.svg" alt="Вышивка" loading="lazy" width="1000" height="750"><figcaption>Вышивка</figcaption></figure>
-      <figure class="mosaic__d reveal"><img src="assets/img/s/logo.svg" alt="Нанесение логотипов" loading="lazy" width="1000" height="750"><figcaption>Нанесение логотипов</figcaption></figure>
-      <figure class="mosaic__e reveal"><img src="assets/img/s/packing.svg" alt="Упаковка" loading="lazy" width="1000" height="750"><figcaption>Упаковка заказов</figcaption></figure>
-    </div>
+    ${mosaic(r, true)}
   </div>
 </section>
 <section class="section">
