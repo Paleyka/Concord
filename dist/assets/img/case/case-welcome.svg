@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" width="1200" height="900"><defs>
+  <linearGradient id="gNavy" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#1B3B72"/><stop offset=".55" stop-color="#0E2550"/><stop offset="1" stop-color="#081A38"/>
+  </linearGradient>
+  <linearGradient id="gNavyV" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#0A1C3D"/><stop offset=".28" stop-color="#1D3F7A"/><stop offset=".42" stop-color="#14315F"/><stop offset="1" stop-color="#081733"/>
+  </linearGradient>
+  <linearGradient id="gNavyTop" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#2A4E8C"/><stop offset="1" stop-color="#173566"/>
+  </linearGradient>
+  <linearGradient id="gNavySide" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#0A1A36"/><stop offset="1" stop-color="#06122A"/>
+  </linearGradient>
+  <linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#3D6CEB"/><stop offset=".6" stop-color="#1E50D6"/><stop offset="1" stop-color="#1640AE"/>
+  </linearGradient>
+  <linearGradient id="gBlueV" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#1640AE"/><stop offset=".3" stop-color="#4A78F0"/><stop offset=".45" stop-color="#2A5BDE"/><stop offset="1" stop-color="#1238A0"/>
+  </linearGradient>
+  <linearGradient id="gSilver" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#F4F6F9"/><stop offset=".35" stop-color="#C9D2DE"/><stop offset=".5" stop-color="#EEF1F5"/><stop offset=".75" stop-color="#9AA7B9"/><stop offset="1" stop-color="#D6DDE6"/>
+  </linearGradient>
+  <linearGradient id="gSilverH" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#8E9BAE"/><stop offset=".25" stop-color="#EEF1F5"/><stop offset=".45" stop-color="#C3CCD8"/><stop offset=".8" stop-color="#E4E9EF"/><stop offset="1" stop-color="#9AA7B9"/>
+  </linearGradient>
+  <linearGradient id="gWhite" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#FFFFFF"/><stop offset=".7" stop-color="#EEF1F5"/><stop offset="1" stop-color="#D9DFE7"/>
+  </linearGradient>
+  <linearGradient id="gWhiteV" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#D5DCE5"/><stop offset=".3" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#F1F4F7"/><stop offset="1" stop-color="#C8D0DA"/>
+  </linearGradient>
+  <linearGradient id="gWhiteSide" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#C9D1DB"/><stop offset="1" stop-color="#AEB8C5"/>
+  </linearGradient>
+  <linearGradient id="gGraphite" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#2B3546"/><stop offset="1" stop-color="#121A27"/>
+  </linearGradient>
+  <linearGradient id="gKraft" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#F7F4EE"/><stop offset="1" stop-color="#E2DDD3"/>
+  </linearGradient>
+  <linearGradient id="gGlass" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#BFD0F5" stop-opacity=".55"/><stop offset=".35" stop-color="#FFFFFF" stop-opacity=".85"/><stop offset=".6" stop-color="#9DB6EE" stop-opacity=".45"/><stop offset="1" stop-color="#E4ECFC" stop-opacity=".75"/>
+  </linearGradient>
+  <radialGradient id="gShadow" cx=".5" cy=".5" r=".5">
+    <stop offset="0" stop-color="#000" stop-opacity=".45"/><stop offset="1" stop-color="#000" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="gGlow" cx=".5" cy=".45" r=".55">
+    <stop offset="0" stop-color="#2D5BD8" stop-opacity=".55"/><stop offset=".5" stop-color="#173A86" stop-opacity=".25"/><stop offset="1" stop-color="#07152B" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="gLight" cx=".5" cy=".42" r=".7">
+    <stop offset="0" stop-color="#FFFFFF"/><stop offset=".6" stop-color="#F4F6F9"/><stop offset="1" stop-color="#E3E8EE"/>
+  </radialGradient>
+  <linearGradient id="gSheen" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".18"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+  </linearGradient>
+</defs><rect width="1200" height="900" fill="#0B1F3F"/><rect width="1200" height="900" fill="url(#gGlow)"/><g transform="translate(80 420) scale(1.45)"><g>
+  <ellipse cx="150" cy="232" rx="175" ry="16" fill="url(#gShadow)" opacity="1"/>
+  <path d="M0 70 L210 70 L210 228 L0 228 Z" fill="url(#gNavy)"/>
+  <path d="M210 70 L292 34 L292 186 L210 228 Z" fill="url(#gNavySide)"/>
+  <path d="M0 70 L82 34 L292 34 L210 70 Z" fill="url(#gNavyTop)"/>
+  <path d="M-4 66 L210 66 L210 96 L-4 96 Z" fill="#163466"/>
+  <path d="M210 66 L296 30 L296 58 L210 96 Z" fill="#0B1E40"/>
+  <path d="M-4 66 L80 30 L296 30 L210 66 Z" fill="url(#gNavyTop)"/>
+  <path d="M-4 66 L210 66" stroke="#fff" stroke-opacity=".18"/>
+  <path d="M120 30 L38 66 L58 66 L140 30 Z" fill="url(#gSilverH)"/>
+  <rect x="38" y="66" width="20" height="162" fill="url(#gSilverH)"/>
+  <path d="M38 66 L58 66 L58 228 L38 228 Z" fill="#000" opacity=".08"/>
+  <g fill="none" stroke="#C9D2DE" stroke-width="4.4" stroke-linecap="round"><path d="M147.79 128.43 A18 18 0 1 0 147.79 151.57"/><path d="M141.17 133.98 A9.36 9.36 0 1 0 141.17 146.02"/></g>
+  <text x="134" y="186" fill="#C9D2DE" font-family="Manrope, Arial, sans-serif" font-weight="700" font-size="12" letter-spacing="3.4" text-anchor="middle">CONCORD</text>
+</g></g><g transform="translate(520 140) scale(1.2)"><g>
+  <ellipse cx="120" cy="232" rx="140" ry="12" fill="url(#gShadow)" opacity="1"/>
+  <path d="M0 26 Q0 6 20 6 L84 6 Q120 40 156 6 L220 6 Q240 6 240 26 L240 222 Q240 230 232 230 L8 230 Q0 230 0 222 Z" fill="url(#gWhite)"/>
+  <path d="M84 6 Q120 40 156 6 L146 6 Q120 28 94 6 Z" fill="#C9D1DB"/>
+  <path d="M84 6 Q120 48 156 6" fill="none" stroke="#B5BFCC" stroke-width="2"/>
+  <path d="M0 40 L40 70 L40 230" fill="none" stroke="#CDD4DE" stroke-width="2"/>
+  <path d="M240 40 L200 70 L200 230" fill="none" stroke="#CDD4DE" stroke-width="2"/>
+  <path d="M0 40 L40 70 L40 230 L8 230 Q0 230 0 222 Z" fill="#E5E9EF" opacity=".7"/>
+  <path d="M240 40 L200 70 L200 230 L232 230 Q240 230 240 222 Z" fill="#DDE2E9" opacity=".7"/>
+  <g fill="none" stroke="#0B1F3F" stroke-width="4.4" stroke-linecap="round"><path d="M133.79 90.43 A18 18 0 1 0 133.79 113.57"/><path d="M127.17 95.98 A9.36 9.36 0 1 0 127.17 108.02"/></g>
+  <text x="120" y="146" fill="#0B1F3F" font-family="Manrope, Arial, sans-serif" font-weight="700" font-size="12" letter-spacing="3.4" text-anchor="middle">CONCORD</text>
+</g></g><g transform="translate(900 300) scale(1.25)"><g>
+  <ellipse cx="60" cy="330" rx="76" ry="11" fill="url(#gShadow)" opacity="1"/>
+  <rect x="38" y="0" width="44" height="40" rx="8" fill="url(#gGraphite)"/>
+  <path d="M44 0 Q60 -14 76 0" fill="none" stroke="#2B3546" stroke-width="7"/>
+  <rect x="42" y="36" width="36" height="12" fill="url(#gSilverH)"/>
+  <path d="M42 48 Q6 64 6 110 L6 306 Q6 326 26 326 L94 326 Q114 326 114 306 L114 110 Q114 64 78 48 Z" fill="url(#gWhiteV)"/>
+  <path d="M6 296 L114 296 L114 306 Q114 326 94 326 L26 326 Q6 326 6 306 Z" fill="#B9C3D0" opacity=".55"/>
+  <rect x="6" y="150" width="108" height="3" fill="#1E50D6"/>
+  <g fill="none" stroke="#0B1F3F" stroke-width="3.6" stroke-linecap="round"><path d="M71.49 192.36 A15 15 0 1 0 71.49 211.64"/><path d="M65.98 196.99 A7.800000000000001 7.800000000000001 0 1 0 65.98 207.01"/></g>
+  <text x="60" y="244" fill="#0B1F3F" font-family="Manrope, Arial, sans-serif" font-weight="700" font-size="10" letter-spacing="2.8" text-anchor="middle">CONCORD</text>
+</g></g><g transform="translate(560 470) scale(0.8) rotate(-8 131 190)"><g>
+  <ellipse cx="135" cy="340" rx="150" ry="16" fill="url(#gShadow)" opacity="1"/>
+  <rect x="14" y="6" width="248" height="330" rx="6" fill="#E9EDF2"/>
+  <rect x="14" y="10" width="248" height="322" rx="5" fill="#D3DAE3"/>
+  <rect x="0" y="0" width="252" height="334" rx="7" fill="url(#gNavy)"/>
+  <rect x="0" y="0" width="24" height="334" rx="7" fill="#081733"/>
+  <rect x="22" y="0" width="2" height="334" fill="#1F4482" opacity=".8"/>
+  <rect x="206" y="0" width="12" height="334" fill="url(#gBlueV)"/>
+  <rect x="0.5" y="0.5" width="251" height="333" rx="7" fill="none" stroke="#fff" stroke-opacity=".12"/>
+  <g fill="none" stroke="#C9D2DE" stroke-width="6" stroke-linecap="round"><path d="M137.92 123.29 A26 26 0 1 0 137.92 156.71"/><path d="M128.36 131.31 A13.52 13.52 0 1 0 128.36 148.69"/></g>
+  <text x="118" y="208" fill="#C9D2DE" font-family="Manrope, Arial, sans-serif" font-weight="700" font-size="17" letter-spacing="5" text-anchor="middle">CONCORD</text>
+  <rect x="88" y="222" width="60" height="1.5" fill="#C9D2DE" opacity=".5"/>
+  <path d="M150 334 L150 372 L158 364 L166 372 L166 334 Z" fill="#1E50D6"/>
+  <rect x="0" y="0" width="252" height="334" rx="7" fill="url(#gSheen)" opacity=".5"/>
+</g></g></svg>

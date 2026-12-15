@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://concord.kz/sitemap.xml

@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 750" width="1000" height="750"><defs>
+  <linearGradient id="gNavy" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#1B3B72"/><stop offset=".55" stop-color="#0E2550"/><stop offset="1" stop-color="#081A38"/>
+  </linearGradient>
+  <linearGradient id="gNavyV" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#0A1C3D"/><stop offset=".28" stop-color="#1D3F7A"/><stop offset=".42" stop-color="#14315F"/><stop offset="1" stop-color="#081733"/>
+  </linearGradient>
+  <linearGradient id="gNavyTop" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#2A4E8C"/><stop offset="1" stop-color="#173566"/>
+  </linearGradient>
+  <linearGradient id="gNavySide" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#0A1A36"/><stop offset="1" stop-color="#06122A"/>
+  </linearGradient>
+  <linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#3D6CEB"/><stop offset=".6" stop-color="#1E50D6"/><stop offset="1" stop-color="#1640AE"/>
+  </linearGradient>
+  <linearGradient id="gBlueV" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#1640AE"/><stop offset=".3" stop-color="#4A78F0"/><stop offset=".45" stop-color="#2A5BDE"/><stop offset="1" stop-color="#1238A0"/>
+  </linearGradient>
+  <linearGradient id="gSilver" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#F4F6F9"/><stop offset=".35" stop-color="#C9D2DE"/><stop offset=".5" stop-color="#EEF1F5"/><stop offset=".75" stop-color="#9AA7B9"/><stop offset="1" stop-color="#D6DDE6"/>
+  </linearGradient>
+  <linearGradient id="gSilverH" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#8E9BAE"/><stop offset=".25" stop-color="#EEF1F5"/><stop offset=".45" stop-color="#C3CCD8"/><stop offset=".8" stop-color="#E4E9EF"/><stop offset="1" stop-color="#9AA7B9"/>
+  </linearGradient>
+  <linearGradient id="gWhite" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#FFFFFF"/><stop offset=".7" stop-color="#EEF1F5"/><stop offset="1" stop-color="#D9DFE7"/>
+  </linearGradient>
+  <linearGradient id="gWhiteV" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#D5DCE5"/><stop offset=".3" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#F1F4F7"/><stop offset="1" stop-color="#C8D0DA"/>
+  </linearGradient>
+  <linearGradient id="gWhiteSide" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#C9D1DB"/><stop offset="1" stop-color="#AEB8C5"/>
+  </linearGradient>
+  <linearGradient id="gGraphite" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#2B3546"/><stop offset="1" stop-color="#121A27"/>
+  </linearGradient>
+  <linearGradient id="gKraft" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#F7F4EE"/><stop offset="1" stop-color="#E2DDD3"/>
+  </linearGradient>
+  <linearGradient id="gGlass" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#BFD0F5" stop-opacity=".55"/><stop offset=".35" stop-color="#FFFFFF" stop-opacity=".85"/><stop offset=".6" stop-color="#9DB6EE" stop-opacity=".45"/><stop offset="1" stop-color="#E4ECFC" stop-opacity=".75"/>
+  </linearGradient>
+  <radialGradient id="gShadow" cx=".5" cy=".5" r=".5">
+    <stop offset="0" stop-color="#000" stop-opacity=".45"/><stop offset="1" stop-color="#000" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="gGlow" cx=".5" cy=".45" r=".55">
+    <stop offset="0" stop-color="#2D5BD8" stop-opacity=".55"/><stop offset=".5" stop-color="#173A86" stop-opacity=".25"/><stop offset="1" stop-color="#07152B" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="gLight" cx=".5" cy=".42" r=".7">
+    <stop offset="0" stop-color="#FFFFFF"/><stop offset=".6" stop-color="#F4F6F9"/><stop offset="1" stop-color="#E3E8EE"/>
+  </radialGradient>
+  <linearGradient id="gSheen" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".18"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+  </linearGradient>
+</defs>
+    <rect width="1000" height="750" fill="#0E2550"/><path d="M0 0H1000M0 5H1000M0 10H1000M0 15H1000M0 20H1000M0 25H1000M0 30H1000M0 35H1000M0 40H1000M0 45H1000M0 50H1000M0 55H1000M0 60H1000M0 65H1000M0 70H1000M0 75H1000M0 80H1000M0 85H1000M0 90H1000M0 95H1000M0 100H1000M0 105H1000M0 110H1000M0 115H1000M0 120H1000M0 125H1000M0 130H1000M0 135H1000M0 140H1000M0 145H1000M0 150H1000M0 155H1000M0 160H1000M0 165H1000M0 170H1000M0 175H1000M0 180H1000M0 185H1000M0 190H1000M0 195H1000M0 200H1000M0 205H1000M0 210H1000M0 215H1000M0 220H1000M0 225H1000M0 230H1000M0 235H1000M0 240H1000M0 245H1000M0 250H1000M0 255H1000M0 260H1000M0 265H1000M0 270H1000M0 275H1000M0 280H1000M0 285H1000M0 290H1000M0 295H1000M0 300H1000M0 305H1000M0 310H1000M0 315H1000M0 320H1000M0 325H1000M0 330H1000M0 335H1000M0 340H1000M0 345H1000M0 350H1000M0 355H1000M0 360H1000M0 365H1000M0 370H1000M0 375H1000M0 380H1000M0 385H1000M0 390H1000M0 395H1000M0 400H1000M0 405H1000M0 410H1000M0 415H1000M0 420H1000M0 425H1000M0 430H1000M0 435H1000M0 440H1000M0 445H1000M0 450H1000M0 455H1000M0 460H1000M0 465H1000M0 470H1000M0 475H1000M0 480H1000M0 485H1000M0 490H1000M0 495H1000M0 500H1000M0 505H1000M0 510H1000M0 515H1000M0 520H1000M0 525H1000M0 530H1000M0 535H1000M0 540H1000M0 545H1000M0 550H1000M0 555H1000M0 560H1000M0 565H1000M0 570H1000M0 575H1000M0 580H1000M0 585H1000M0 590H1000M0 595H1000M0 600H1000M0 605H1000M0 610H1000M0 615H1000M0 620H1000M0 625H1000M0 630H1000M0 635H1000M0 640H1000M0 645H1000M0 650H1000M0 655H1000M0 660H1000M0 665H1000M0 670H1000M0 675H1000M0 680H1000M0 685H1000M0 690H1000M0 695H1000M0 700H1000M0 705H1000M0 710H1000M0 715H1000M0 720H1000M0 725H1000M0 730H1000M0 735H1000M0 740H1000M0 745H1000" stroke="#1A3A6E" stroke-width="1" opacity=".35"/><path d="M0 0V750M5 0V750M10 0V750M15 0V750M20 0V750M25 0V750M30 0V750M35 0V750M40 0V750M45 0V750M50 0V750M55 0V750M60 0V750M65 0V750M70 0V750M75 0V750M80 0V750M85 0V750M90 0V750M95 0V750M100 0V750M105 0V750M110 0V750M115 0V750M120 0V750M125 0V750M130 0V750M135 0V750M140 0V750M145 0V750M150 0V750M155 0V750M160 0V750M165 0V750M170 0V750M175 0V750M180 0V750M185 0V750M190 0V750M195 0V750M200 0V750M205 0V750M210 0V750M215 0V750M220 0V750M225 0V750M230 0V750M235 0V750M240 0V750M245 0V750M250 0V750M255 0V750M260 0V750M265 0V750M270 0V750M275 0V750M280 0V750M285 0V750M290 0V750M295 0V750M300 0V750M305 0V750M310 0V750M315 0V750M320 0V750M325 0V750M330 0V750M335 0V750M340 0V750M345 0V750M350 0V750M355 0V750M360 0V750M365 0V750M370 0V750M375 0V750M380 0V750M385 0V750M390 0V750M395 0V750M400 0V750M405 0V750M410 0V750M415 0V750M420 0V750M425 0V750M430 0V750M435 0V750M440 0V750M445 0V750M450 0V750M455 0V750M460 0V750M465 0V750M470 0V750M475 0V750M480 0V750M485 0V750M490 0V750M495 0V750M500 0V750M505 0V750M510 0V750M515 0V750M520 0V750M525 0V750M530 0V750M535 0V750M540 0V750M545 0V750M550 0V750M555 0V750M560 0V750M565 0V750M570 0V750M575 0V750M580 0V750M585 0V750M590 0V750M595 0V750M600 0V750M605 0V750M610 0V750M615 0V750M620 0V750M625 0V750M630 0V750M635 0V750M640 0V750M645 0V750M650 0V750M655 0V750M660 0V750M665 0V750M670 0V750M675 0V750M680 0V750M685 0V750M690 0V750M695 0V750M700 0V750M705 0V750M710 0V750M715 0V750M720 0V750M725 0V750M730 0V750M735 0V750M740 0V750M745 0V750M750 0V750M755 0V750M760 0V750M765 0V750M770 0V750M775 0V750M780 0V750M785 0V750M790 0V750M795 0V750M800 0V750M805 0V750M810 0V750M815 0V750M820 0V750M825 0V750M830 0V750M835 0V750M840 0V750M845 0V750M850 0V750M855 0V750M860 0V750M865 0V750M870 0V750M875 0V750M880 0V750M885 0V750M890 0V750M895 0V750M900 0V750M905 0V750M910 0V750M915 0V750M920 0V750M925 0V750M930 0V750M935 0V750M940 0V750M945 0V750M950 0V750M955 0V750M960 0V750M965 0V750M970 0V750M975 0V750M980 0V750M985 0V750M990 0V750M995 0V750" stroke="#1A3A6E" stroke-width="1" opacity=".18"/>
+    <rect x="200" y="140" width="600" height="420" rx="6" fill="#fff" opacity=".08"/>
+    <text x="500" y="350" fill="#fff" font-family="Manrope, Arial, sans-serif" font-weight="800" font-size="150" text-anchor="middle">24</text>
+    <text x="500" y="440" fill="#C9D2DE" font-family="Manrope, Arial, sans-serif" font-weight="700" font-size="40" letter-spacing="14" text-anchor="middle">IVANOV</text>
+    <rect x="560" y="520" width="520" height="280" rx="18" fill="url(#gSilverH)" transform="rotate(-6 820 660)"/>
+    <rect x="560" y="520" width="520" height="30" rx="10" fill="#5C6878" transform="rotate(-6 820 660)"/></svg>

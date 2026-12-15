@@ -1,0 +1,9 @@
+{
+  "name": "concord-site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build/build.mjs",
+    "serve": "npx --yes serve dist"
+  }
+}
