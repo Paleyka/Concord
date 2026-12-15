@@ -45,4 +45,4 @@ npm run serve      # локальный просмотр dist/
 
 ## Публикация на GitHub Pages
 
-Сайт собирается и публикуется автоматически workflow `.github/workflows/pages.yml` при каждом push в рабочую ветку (или в `main`). Один раз включите Pages: Settings → Pages → Source: **GitHub Actions**. Адрес: https://paleyka.github.io/concord/
+Сайт собирается и публикуется автоматически workflow `.github/workflows/pages.yml` при каждом push в рабочую ветку (или в `main`). Один раз включите Pages: Settings → Pages → Source: **GitHub Actions**. Адрес: https://paleyka.github.io/Concord/
