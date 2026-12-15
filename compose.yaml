@@ -1,0 +1,60 @@
+# Production-подобный запуск: docker compose up -d
+# Входящий трафик — ТОЛЬКО через CDN/WAF (например, Cloudflare Tunnel, профиль "tunnel"):
+# порт приложения опубликован лишь на 127.0.0.1, открытых входящих портов на сервере нет.
+services:
+  app:
+    build: .
+    image: concord-site:local
+    restart: unless-stopped
+    read_only: true
+    user: "65532:65532"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    pids_limit: 256
+    mem_limit: 512m
+    cpus: 1.0
+    tmpfs:
+      - /tmp:size=16m,noexec,nosuid,nodev
+    environment:
+      PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:?укажите https://ваш-домен}
+      TRUSTED_PROXIES: ${TRUSTED_PROXIES:-172.16.0.0/12}
+      CLIENT_IP_HEADER: ${CLIENT_IP_HEADER:-cf-connecting-ip}
+      TELEGRAM_BOT_TOKEN_FILE: /run/secrets/telegram_bot_token
+      TELEGRAM_CHAT_ID_FILE: /run/secrets/telegram_chat_id
+      SESSION_SECRET_FILE: /run/secrets/session_secret
+      LOG_HMAC_KEY_FILE: /run/secrets/log_hmac_key
+    secrets: [telegram_bot_token, telegram_chat_id, session_secret, log_hmac_key]
+    volumes:
+      - data:/data
+    ports:
+      - "127.0.0.1:8080:8080"
+    networks: [edge]
+    logging:
+      driver: json-file
+      options: { max-size: "20m", max-file: "5" }
+
+  tunnel:
+    profiles: ["tunnel"]
+    image: cloudflare/cloudflared:latest # закрепите версию/digest перед production
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:?токен туннеля задается в .env (не коммитится)}
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    networks: [edge]
+    depends_on: [app]
+
+volumes:
+  data: {}
+
+networks:
+  edge: {}
+
+# Секреты — файлы вне репозитория (каталог secrets/ в .gitignore), права 0400.
+secrets:
+  telegram_bot_token: { file: ./secrets/telegram_bot_token }
+  telegram_chat_id: { file: ./secrets/telegram_chat_id }
+  session_secret: { file: ./secrets/session_secret }
+  log_hmac_key: { file: ./secrets/log_hmac_key }

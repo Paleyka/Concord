@@ -18,9 +18,6 @@ export const site = {
   address: 'Усть-Каменогорск, Казахстан', // TODO: улица и дом
   hours: 'Пн–Пт 9:00–18:00, Сб 10:00–14:00', // TODO
   mapEmbed: 'https://yandex.kz/map-widget/v1/?ll=82.6146%2C49.9483&z=13', // TODO: точка офиса
-  // Адрес обработчика форм (например, Formspree, свой PHP-скрипт или CRM-webhook).
-  // Пусто — заявка формируется в WhatsApp.
-  formEndpoint: '',
   // Показывать метку «Пример» у демонстрационных кейсов
   demoBadges: true,
 };
@@ -79,12 +76,12 @@ export const categories = [
 ];
 
 /* ------------------------------------------------------------------ */
-const COLORS = {
+export const COLORS = {
   navy: ['Темно-синий', '#0B1F3F'], blue: ['Синий', '#1E50D6'], white: ['Белый', '#FFFFFF'], black: ['Черный', '#111827'],
   gray: ['Серый', '#8E9BAE'], silver: ['Серебристый', '#C9D2DE'], graphite: ['Графит', '#2B3546'], natural: ['Натуральный', '#EDE8DE'],
   red: ['Красный', '#B42318'], green: ['Зеленый', '#1F5F46'],
 };
-const col = (...k) => k.map((c) => ({ name: COLORS[c][0], hex: COLORS[c][1] }));
+const col = (...k) => k.map((c) => ({ key: c, name: COLORS[c][0], hex: COLORS[c][1] }));
 
 export const products = [
   // Корпоративные подарки

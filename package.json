@@ -1,9 +1,16 @@
 {
   "name": "concord-site",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
+  "license": "UNLICENSED",
+  "engines": { "node": ">=22.13 <23" },
   "scripts": {
     "build": "node build/build.mjs",
-    "serve": "npx --yes serve dist"
+    "build:server": "CONCORD_API=/api node build/build.mjs",
+    "start": "node --disable-warning=ExperimentalWarning server/index.mjs",
+    "test": "npm run build:server && node --disable-warning=ExperimentalWarning --test test/*.test.mjs",
+    "security:secrets": "node scripts/secret-scan.mjs",
+    "security:licenses": "node scripts/license-check.mjs"
   }
 }

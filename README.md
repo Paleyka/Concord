@@ -3,14 +3,37 @@
 Многостраничный статический сайт рекламно-производственной компании CONCORD (Усть-Каменогорск).
 Без фреймворков и зависимостей: чистые HTML/CSS/JS, собранные Node-скриптом.
 
-## Сборка и просмотр
+## Сборка, сервер, тесты
 
 ```bash
-npm run build      # node build/build.mjs → dist/
-npm run serve      # локальный просмотр dist/
+npm run build          # статическое превью → dist/ (формы открывают WhatsApp)
+npm run build:server   # сборка для Node-сервера: формы отправляют заявки в /api
+npm start              # сервер: dist/ + API заявок и загрузки логотипов
+npm test               # 72 автотеста безопасности и логики
 ```
 
-Готовый сайт — папка `dist/` (39 страниц). Её можно выложить на любой хостинг (nginx, Apache, GitHub Pages, Netlify).
+Локальный запуск сервера (dev-режим, без Telegram — заявки сохраняются в `data/`):
+
+```bash
+npm run build:server && NODE_ENV=development PUBLIC_ORIGIN=http://localhost:8080 PORT=8080 npm start
+```
+
+Production — только в контейнере за Cloudflare Tunnel: `docker compose --profile tunnel up -d`
+(секреты в `secrets/`, см. [`SECURITY.md`](SECURITY.md)). Без секретов сервер в production не стартует.
+
+| Переменная | Обязательна | Назначение |
+|---|---|---|
+| `PUBLIC_ORIGIN` | да | `https://домен` — используется для проверки Origin и Host |
+| `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | в production | Куда отправлять заявки |
+| `SESSION_SECRET`, `LOG_HMAC_KEY` | в production | Разные случайные строки ≥ 32 символов |
+| `TRUSTED_PROXIES`, `CLIENT_IP_HEADER` | за CDN | Откуда доверять заголовку с IP клиента |
+| `DATA_DIR`, `STATIC_DIR`, `HOST`, `PORT` | нет | Пути и адрес |
+| `QUOTE_RETENTION_DAYS`, `UPLOAD_RETENTION_DAYS` | нет | Сроки хранения (180 и 30 дней) |
+
+Секреты можно передавать файлом: `NAME_FILE=/run/secrets/name`.
+
+**Безопасность:** [`SECURITY.md`](SECURITY.md) — архитектура, модель угроз, runbook;
+[`SECURITY_CHECKLIST.md`](SECURITY_CHECKLIST.md) — что подтверждено и что блокирует запуск.
 
 ## Структура
 
@@ -21,13 +44,17 @@ npm run serve      # локальный просмотр dist/
 | `build/svg.mjs` | Генератор фирменных иллюстраций продукции, логотипа и обложек |
 | `src/assets/css/style.css` | Стили (дизайн-токены в `:root`) |
 | `src/assets/js/main.js` | Шапка, меню, анимации, формы, фильтры каталога, поиск, галерея |
+| `build/csp.mjs` | Единый источник Content-Security-Policy |
+| `server/` | Node-сервер без зависимостей: статика + API заявок и загрузок |
+| `test/` | Автотесты (`node --test`) |
+| `Dockerfile`, `compose.yaml` | Контейнер и запуск за Cloudflare Tunnel |
 
 Страницы: главная, каталог (фильтры + поиск), 8 страниц категорий, 23 карточки товара, услуги нанесения, производство, кейсы, о компании, контакты, 404.
 
 ## Что заменить перед запуском
 
 1. **Контакты** — `site` в `build/data.mjs`: телефон, WhatsApp, e-mail, адрес, режим работы, точка на карте, домен. Сейчас там заглушки (сборка напоминает об этом).
-2. **Отправка форм** — `site.formEndpoint`. Пусто: заявка открывается в WhatsApp менеджера с заполненным текстом (логотип клиент пришлёт следующим сообщением). Если указать адрес обработчика (Formspree, свой скрипт, вебхук CRM), форма отправит `multipart/form-data` вместе с файлом логотипа.
+2. **Отправка форм** — на Node-сервере заявки и логотипы принимает `/api` и доставляет в Telegram менеджеров. В статическом превью (GitHub Pages) заявка открывается в WhatsApp с заполненным текстом.
 3. **Логотип** — знак и надпись CONCORD GIFTS сейчас нарисованы в `build/svg.mjs` (`logo`, `mark`). Если есть фирменный файл логотипа, замените им `logoInline()` в `build/build.mjs`.
 4. **Фотографии** — все изображения сейчас векторные иллюстрации в фирменной стилистике. Для премиального эффекта замените их реальной предметной съёмкой:
    - товары: `dist/assets/img/p/<предмет>-light|dark.svg`, или укажите свой файл в поле `img` товара;
@@ -45,4 +72,4 @@ npm run serve      # локальный просмотр dist/
 
 ## Публикация на GitHub Pages
 
-Сайт собирается и публикуется автоматически workflow `.github/workflows/pages.yml` при каждом push в рабочую ветку (или в `main`). Один раз включите Pages: Settings → Pages → Source: **GitHub Actions**. Адрес: https://paleyka.github.io/Concord/
+Сайт собирается и публикуется автоматически workflow `.github/workflows/pages.yml` при каждом push в рабочую ветку (или в `main`), только после прохождения тестов. Pages — статическое превью: HTTP-заголовки безопасности там задать нельзя, а формы работают через WhatsApp. Один раз включите Pages: Settings → Pages → Source: **GitHub Actions**. Адрес: https://paleyka.github.io/Concord/

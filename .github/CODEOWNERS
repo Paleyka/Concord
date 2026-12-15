@@ -1,0 +1,9 @@
+# Изменения в коде, отвечающем за безопасность, требуют ревью владельца
+# (работает вместе с branch protection: Require review from Code Owners).
+/server/          @Paleyka
+/build/csp.mjs    @Paleyka
+/.github/         @Paleyka
+/Dockerfile       @Paleyka
+/compose.yaml     @Paleyka
+/scripts/         @Paleyka
+/SECURITY*.md     @Paleyka

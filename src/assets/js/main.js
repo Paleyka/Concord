@@ -2,8 +2,13 @@
 (() => {
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
-  const CFG = window.CONCORD || {};
   const root = document.documentElement;
+  // Конфигурация берется из data-атрибутов <html> (без inline-скриптов — строгая CSP).
+  const CFG = { root: root.dataset.root || '', wa: (root.dataset.wa || '').replace(/\D/g, ''), api: root.dataset.api === '/api' ? '/api' : '' };
+  const clampInt = (v, lo, hi) => { const n = Number(v); return Number.isInteger(n) ? Math.min(hi, Math.max(lo, n)) : lo; };
+
+  /* ---------- задержки анимаций из data-d (вместо style="--d:…") ---------- */
+  $$('[data-d]').forEach((el) => el.style.setProperty('--d', `${clampInt(el.dataset.d, 0, 2000)}ms`));
 
   /* ---------- sticky header ---------- */
   const header = $('[data-header]');
@@ -83,7 +88,6 @@
     if (!modal) return;
     const form = $('form', modal);
     resetForm(form);
-    $('[data-quote-product]', modal).value = product || '';
     const req = $('[name="request"]', form);
     if (product && req && !req.value) req.value = product;
     setMenu(false);
@@ -103,58 +107,149 @@
   }
 
   /* ---------- формы ---------- */
+  const MAX_FILE = 10 * 1024 * 1024;
+  const FILE_TYPES = ['image/png', 'image/jpeg', 'image/webp', 'application/pdf'];
   const resetForm = (form) => {
     if (!form || !form.classList.contains('is-sent')) return;
     form.classList.remove('is-sent');
     form.reset();
+    delete form.dataset.idem;
+    form._upload = null;
     $$('.file', form).forEach((f) => { f.classList.remove('has-file'); $('[data-file-name]', f).textContent = 'Загрузить файл'; });
   };
   $$('[data-file]').forEach((input) => {
     input.addEventListener('change', () => {
       const f = input.files[0], wrap = input.closest('.file');
-      if (f && f.size > 20 * 1024 * 1024) { alert('Файл больше 20 МБ. Отправьте его, пожалуйста, в WhatsApp или на e-mail.'); input.value = ''; }
+      // Проверка только для удобства: реальная проверка типа и размера — на сервере.
+      if (f && (f.size > MAX_FILE || !FILE_TYPES.includes(f.type))) {
+        alert('Подходят PNG, JPG, WebP или PDF до 10 МБ. Другие форматы отправьте, пожалуйста, в WhatsApp.');
+        input.value = '';
+      }
       const ok = input.files[0];
       wrap.classList.toggle('has-file', !!ok);
       $('[data-file-name]', wrap).textContent = ok ? ok.name : 'Загрузить файл';
     });
   });
 
-  const labels = { source: 'Источник', product: 'Продукт', name: 'Имя', company: 'Компания', phone: 'Телефон', whatsapp: 'WhatsApp', request: 'Задача', qty: 'Тираж', method: 'Нанесение' };
-  const toMessage = (fd) => {
-    const lines = ['Заявка с сайта CONCORD'];
-    for (const [k, v] of fd.entries()) if (typeof v === 'string' && v.trim() && labels[k]) lines.push(`${labels[k]}: ${v.trim()}`);
+  const labels = { name: 'Имя', company: 'Компания', phone: 'Телефон', whatsapp: 'WhatsApp', product: 'Продукт', method: 'Нанесение', quantity: 'Тираж', request: 'Задача' };
+  const toMessage = (form) => {
+    const fd = new FormData(form), lines = ['Заявка с сайта CONCORD'];
+    for (const [k, v] of fd.entries()) {
+      if (typeof v !== 'string' || !v.trim() || !labels[k]) continue;
+      const el = form.elements[k];
+      const text = el && el.tagName === 'SELECT' ? el.selectedOptions[0].textContent : v.trim();
+      lines.push(`${labels[k]}: ${text}`);
+    }
     const file = fd.get('logo');
-    if (file && file.name) lines.push(`Логотип: ${file.name} (отправлю следующим сообщением)`);
+    if (file && file.name) lines.push('Логотип: отправлю следующим сообщением');
     return lines.join('\n');
+  };
+  const waUrl = (text) => `https://wa.me/${CFG.wa}?text=${encodeURIComponent(text)}`;
+
+  // --- API заявок: анонимная сессия + CSRF-токен, ключ идемпотентности, загрузка файла ---
+  let session = null;
+  const getSession = async (force) => {
+    if (!force && session && Date.now() - session.t < 50 * 60 * 1000) return session;
+    const res = await fetch(`${CFG.api}/session`, { method: 'GET', credentials: 'same-origin', cache: 'no-store', headers: { Accept: 'application/json' } });
+    if (!res.ok) throw new Error('session');
+    const data = await res.json();
+    if (typeof data.csrf !== 'string' || !/^[A-Za-z0-9_-]{20,200}$/.test(data.csrf)) throw new Error('session');
+    session = { csrf: data.csrf, t: Date.now() };
+    return session;
+  };
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const readError = async (res) => { try { const j = await res.json(); return j && j.error ? j.error : {}; } catch (_) { return {}; } };
+
+  const apiPost = async (path, body, headers, attempt = 0) => {
+    const s = await getSession(attempt > 0);
+    const res = await fetch(`${CFG.api}${path}`, { method: 'POST', credentials: 'same-origin', cache: 'no-store', body, headers: { Accept: 'application/json', 'X-CSRF-Token': s.csrf, ...headers } });
+    if (attempt < 2) {
+      if (res.status === 403) { const e = await readError(res); if (e.code === 'csrf') return apiPost(path, body, headers, attempt + 1); return { res, error: e }; }
+      if (res.status === 425) { await sleep(clampInt(res.headers.get('Retry-After'), 1, 5) * 1000); return apiPost(path, body, headers, attempt + 1); }
+    }
+    return { res, error: res.ok ? null : await readError(res) };
+  };
+
+  const buildPayload = (form) => {
+    const fd = new FormData(form), out = {};
+    for (const k of ['source', 'product', 'method', 'name', 'company', 'phone', 'whatsapp', 'request', 'website']) {
+      const v = fd.get(k);
+      if (typeof v === 'string' && (v.trim() || k === 'website')) out[k] = v.trim();
+    }
+    const q = fd.get('quantity');
+    if (typeof q === 'string' && q.trim()) out.quantity = Number(q);
+    return out;
+  };
+
+  const sendToApi = async (form) => {
+    const file = form.elements.logo && form.elements.logo.files[0];
+    const payload = buildPayload(form);
+    if (file) {
+      if (!form._upload || form._upload.file !== file) {
+        const { res, error } = await apiPost('/uploads', file, { 'Content-Type': file.type || 'application/octet-stream' });
+        if (!res.ok) return { ok: false, error };
+        const data = await res.json();
+        form._upload = { file, id: data.uploadId };
+      }
+      payload.uploadId = form._upload.id;
+    }
+    form.dataset.idem = form.dataset.idem || (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2));
+    const { res, error } = await apiPost('/quotes', JSON.stringify(payload), { 'Content-Type': 'application/json', 'Idempotency-Key': form.dataset.idem });
+    return { ok: res.ok, error };
+  };
+
+  const showError = (form, message) => {
+    const box = $('[data-form-error]', form);
+    if (!box) return;
+    box.textContent = `${message || 'Не удалось отправить заявку.'} `;
+    if (CFG.wa) {
+      const a = document.createElement('a');
+      a.href = waUrl(toMessage(form)); a.target = '_blank'; a.rel = 'noopener noreferrer';
+      a.textContent = 'Отправить в WhatsApp';
+      box.append(a);
+    }
+    box.hidden = false;
   };
 
   $$('form[data-quote]').forEach((form) => {
+    if (CFG.api) form.addEventListener('focusin', () => { getSession().catch(() => {}); }, { once: true });
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
+      const err = $('[data-form-error]', form);
+      if (err) err.hidden = true;
       let valid = true;
-      $$('[required]', form).forEach((f) => {
-        const bad = !f.value.trim() || (f.type === 'number' && f.min && +f.value < +f.min) || (f.type === 'tel' && f.value.replace(/\D/g, '').length < 10);
-        f.closest('.field').classList.toggle('is-invalid', bad);
+      $$('input:not([type=hidden]):not([type=file]):not([name=website]), textarea, select', form).forEach((f) => {
+        const v = f.value.trim();
+        let bad = f.required && !v;
+        if (!bad && v && f.type === 'number') { const n = Number(v); bad = !Number.isInteger(n) || n < +(f.min || 1) || n > +(f.max || 1000000); }
+        if (!bad && v && f.type === 'tel') { const d = v.replace(/\D/g, '').length; bad = d < 10 || d > 15; }
+        f.closest('.field')?.classList.toggle('is-invalid', bad);
         if (bad && valid) { f.focus(); valid = false; }
       });
       if (!valid) return;
       const btn = $('[type=submit]', form);
       btn.disabled = true;
-      const fd = new FormData(form);
-      let sent = false;
-      if (CFG.endpoint) {
-        try {
-          const res = await fetch(CFG.endpoint, { method: 'POST', body: fd, headers: { Accept: 'application/json' } });
-          sent = res.ok;
-        } catch (_) { sent = false; }
+      try {
+        if (CFG.api) {
+          let result;
+          try { result = await sendToApi(form); } catch (_) { result = { ok: false, error: {} }; }
+          if (!result.ok) {
+            const field = result.error && result.error.field && form.elements[result.error.field];
+            if (field && field.closest) field.closest('.field')?.classList.add('is-invalid');
+            showError(form, result.error && result.error.message);
+            return;
+          }
+        } else {
+          // Статическое превью без сервера: заявка уходит менеджеру в WhatsApp
+          window.open(waUrl(toMessage(form)), '_blank', 'noopener,noreferrer');
+        }
+        delete form.dataset.idem;
+        form._upload = null;
+        form.classList.add('is-sent');
+        $('.form-success', form).hidden = false;
+      } finally {
+        btn.disabled = false;
       }
-      if (!sent) {
-        // Резервный канал: заявка уходит менеджеру в WhatsApp
-        window.open(`https://wa.me/${CFG.wa}?text=${encodeURIComponent(toMessage(fd))}`, '_blank', 'noopener');
-      }
-      btn.disabled = false;
-      form.classList.add('is-sent');
-      $('.form-success', form).hidden = false;
     });
     form.addEventListener('input', (e) => e.target.closest('.field')?.classList.remove('is-invalid'));
   });
@@ -168,7 +263,7 @@
       resetForm(calc);
       calc.hidden = !open;
       calcBtn.setAttribute('aria-expanded', String(open));
-      if (open) { calc.scrollIntoView({ behavior: 'smooth', block: 'start' }); setTimeout(() => $('input[name=qty]', calc).focus({ preventScroll: true }), 400); }
+      if (open) { calc.scrollIntoView({ behavior: 'smooth', block: 'start' }); setTimeout(() => $('input[name=quantity]', calc).focus({ preventScroll: true }), 400); }
     });
     if (location.hash === '#calc') calcBtn.click();
   }
@@ -180,7 +275,7 @@
       $$('.gallery__thumb', g).forEach((x) => x.removeAttribute('aria-current'));
       t.setAttribute('aria-current', 'true');
       main.style.opacity = 0;
-      setTimeout(() => { main.src = t.dataset.src; main.alt = t.dataset.alt; main.style.opacity = 1; }, 150);
+      setTimeout(() => { if (/^[\w./-]+$/.test(t.dataset.src)) main.src = t.dataset.src; main.alt = t.dataset.alt || ''; main.style.opacity = 1; }, 150);
       wrap.classList.remove('is-zoom');
     }));
     wrap.addEventListener('click', () => wrap.classList.toggle('is-zoom'));
@@ -201,7 +296,8 @@
     const filters = $('[data-filters]', catalog);
     const params = new URLSearchParams(location.search);
     if (params.get('q')) search.value = params.get('q');
-    (params.get('cat') || '').split(',').filter(Boolean).forEach((c) => { const cb = $(`input[name=cat][value="${c}"]`, filters); if (cb) cb.checked = true; });
+    const wanted = (params.get('cat') || '').split(',').filter(Boolean);
+    $$('input[name=cat]', filters).forEach((cb) => { if (wanted.includes(cb.value)) cb.checked = true; });
 
     const apply = () => {
       const q = search.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
@@ -257,14 +353,29 @@
       if (e.key === 'Escape' && !so.hidden) openS(false);
       if (e.key === '/' && so.hidden && !/input|textarea|select/i.test(document.activeElement.tagName)) { e.preventDefault(); openS(true); }
     });
+    const safePath = (p) => (typeof p === 'string' && /^[\w./-]+$/.test(p) && !p.includes('..') ? `${CFG.root}${p}` : null);
     input.addEventListener('input', async () => {
       const q = input.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
-      if (!q.length) { out.innerHTML = ''; return; }
+      if (!q.length) { out.replaceChildren(); return; }
       const data = await load();
-      const hits = data.filter((d) => q.every((w) => d.s.includes(w))).slice(0, 6);
-      out.innerHTML = hits.length
-        ? hits.map((h) => `<a href="${CFG.root}${h.u}"><img src="${CFG.root}${h.i}" alt="" width="52" height="52"><span>${h.n}<small>${h.c}</small></span></a>`).join('')
-        : '<p class="search-overlay__hint">Ничего не найдено — нажмите Enter, чтобы искать в каталоге, или <button type="button" class="link-arrow link-arrow--light" data-quote-open>запросите подбор</button>.</p>';
+      const hits = (Array.isArray(data) ? data : []).filter((d) => typeof d.s === 'string' && q.every((w) => d.s.includes(w))).slice(0, 6);
+      // Только DOM API и textContent — никакого innerHTML (защита от XSS, совместимо с Trusted Types).
+      const nodes = hits.map((h) => {
+        const href = safePath(h.u), src = safePath(h.i);
+        if (!href) return null;
+        const a = document.createElement('a'); a.href = href;
+        if (src) { const img = document.createElement('img'); img.src = src; img.alt = ''; img.width = 52; img.height = 52; a.append(img); }
+        const span = document.createElement('span'); span.textContent = String(h.n || '');
+        const small = document.createElement('small'); small.textContent = String(h.c || '');
+        span.append(small); a.append(span);
+        return a;
+      }).filter(Boolean);
+      if (nodes.length) { out.replaceChildren(...nodes); return; }
+      const p = document.createElement('p'); p.className = 'search-overlay__hint';
+      p.append('Ничего не найдено — нажмите Enter, чтобы искать в каталоге, или ');
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'link-arrow link-arrow--light'; b.dataset.quoteOpen = ''; b.textContent = 'запросите подбор';
+      p.append(b, '.');
+      out.replaceChildren(p);
     });
   }
 
@@ -272,8 +383,12 @@
   $$('[data-map]').forEach((m) => {
     const load = () => {
       if (m.querySelector('iframe')) return;
+      let url;
+      try { url = new URL(m.dataset.map); } catch (_) { return; }
+      if (url.protocol !== 'https:' || !['yandex.kz', 'yandex.ru'].includes(url.hostname)) return;
       const f = document.createElement('iframe');
-      f.src = m.dataset.map; f.title = 'Карта: CONCORD, Усть-Каменогорск'; f.loading = 'lazy'; f.allowFullscreen = true;
+      f.src = url.href; f.referrerPolicy = 'strict-origin-when-cross-origin';
+      f.sandbox = 'allow-scripts allow-same-origin allow-popups'; f.title = 'Карта: CONCORD, Усть-Каменогорск'; f.loading = 'lazy'; f.allowFullscreen = true;
       m.appendChild(f);
       $('[data-map-load]', m)?.remove();
     };

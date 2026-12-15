@@ -3,7 +3,15 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as S from './svg.mjs';
-import { site, placeholders, methods, categories, products, cases, advantages, steps } from './data.mjs';
+import { site, placeholders, methods, categories, products as allProducts, cases, advantages, steps } from './data.mjs';
+import { BOOT_SCRIPT, cspString } from './csp.mjs';
+
+// Снятые с продажи позиции (active: false) не попадают на сайт; сервер их тоже отклоняет.
+const products = allProducts.filter((p) => p.active !== false);
+// Адрес API заявок: '/api' — для сборки под собственный сервер (Docker), пусто — статическое превью
+// (заявка уходит в WhatsApp). Любое другое значение — ошибка сборки (fail closed).
+const API = process.env.CONCORD_API ?? '';
+if (API !== '' && API !== '/api') throw new Error(`CONCORD_API должен быть '' или '/api', получено: ${API}`);
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = path.join(ROOT, 'src');
@@ -192,15 +200,16 @@ function quoteFields({ product = '', compact = false } = {}) {
     <label class="field"><span>Телефон</span><input name="phone" type="tel" required autocomplete="tel" inputmode="tel" placeholder="+7"></label>
     <label class="field"><span>WhatsApp</span><input name="whatsapp" type="tel" inputmode="tel" placeholder="Если отличается от телефона"></label>
     <label class="field field--wide"><span>Что необходимо изготовить?</span><textarea name="request" rows="${compact ? 2 : 3}" placeholder="Например: худи с вышивкой и термокружки с гравировкой">${esc(product)}</textarea></label>
-    <label class="field"><span>Примерный тираж</span><input name="qty" inputmode="numeric" placeholder="Например, 500 шт."></label>
+    <label class="field"><span>Примерный тираж, шт.</span><input name="quantity" type="number" min="1" max="1000000" step="1" inputmode="numeric" placeholder="Например, 500"></label>
     ${fileField()}
   </div>`;
 }
 function fileField() {
   return `<label class="field file">
       <span>Логотип или макет</span>
-      <input type="file" name="logo" accept=".svg,.pdf,.ai,.eps,.cdr,.png,.jpg,.jpeg" data-file>
+      <input type="file" name="logo" accept=".png,.jpg,.jpeg,.webp,.pdf,image/png,image/jpeg,image/webp,application/pdf" data-file>
       <span class="file__ui">${I.upload}<em data-file-name>Загрузить файл</em></span>
+      <small class="file__hint">PNG, JPG, WebP или PDF до 10 МБ. AI, EPS, CDR и SVG пришлите в WhatsApp.</small>
     </label>`;
 }
 const formFoot = (label) => `
@@ -208,6 +217,7 @@ const formFoot = (label) => `
     <button class="btn btn--primary btn--lg" type="submit">${label} ${I.arrow}</button>
     <p class="form-note">Нажимая кнопку, вы соглашаетесь на обработку контактных данных. Ответим в течение рабочего дня.</p>
   </div>
+  <p class="form-error" role="alert" hidden data-form-error></p>
   <div class="form-success" hidden>
     <div class="form-success__icon">${I.check}</div>
     <h3>Заявка принята</h3>
@@ -222,8 +232,8 @@ function quoteModal() {
     <h2 id="quote-title" class="h3">Рассчитать заказ</h2>
     <p class="muted">Опишите задачу — подготовим подборку продукции и расчет стоимости тиража.</p>
     <form class="quote-form" data-quote novalidate>
-      <input type="hidden" name="source" value="Модальное окно «Рассчитать заказ»">
-      <input type="hidden" name="product" value="" data-quote-product>
+      <input type="hidden" name="source" value="modal">
+      <label class="hp" aria-hidden="true">Оставьте поле пустым<input name="website" tabindex="-1" autocomplete="off"></label>
       ${quoteFields({ compact: true })}
       ${formFoot('Получить предложение')}
     </form>
@@ -234,9 +244,11 @@ function quoteModal() {
 function layout({ r = '', title, desc, active = '', body, bodyClass = '', canonical = '' }) {
   const fullTitle = title ? `${title} — CONCORD GIFTS` : 'CONCORD GIFTS — корпоративные подарки и брендированная продукция, Усть-Каменогорск';
   return `<!DOCTYPE html>
-<html lang="ru">
+<html lang="ru" data-root="${r}" data-wa="${esc(site.whatsapp)}" data-api="${esc(API)}">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="${cspString({ forMeta: true })}">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(fullTitle)}</title>
 <meta name="claude:search" content="Многостраничный корпоративный сайт рекламно-производственной компании CONCORD GIFTS: брендированная, сувенирная и корпоративная продукция для бизнеса. Премиальный дизайн в темно-синих, белых и серебристых тонах: архитектурные кадры, крупная типографика, предметная съемка продукции, каталог с фильтрами, карточки товаров с расчетом тиража, технологии нанесения, кейсы и контакты.">
@@ -251,7 +263,7 @@ ${canonical ? `<link rel="canonical" href="${site.url}/${canonical}">` : ''}
 <link rel="preload" href="${r}assets/fonts/montserrat-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="${r}assets/fonts/manrope-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${r}assets/css/style.css">
-<script>document.documentElement.classList.add('js')</script>
+<script>${BOOT_SCRIPT}</script>
 </head>
 <body class="${bodyClass}">
 <a class="skip" href="#main">Перейти к содержимому</a>
@@ -262,7 +274,6 @@ ${body}
 ${footer(r)}
 ${quoteModal()}
 <a class="wa-float" href="${waLink('Здравствуйте! Хочу рассчитать заказ.')}" target="_blank" rel="noopener" aria-label="Написать в WhatsApp">${I.wa}<span>WhatsApp</span></a>
-<script>window.CONCORD=${JSON.stringify({ wa: site.whatsapp, endpoint: site.formEndpoint, root: r })}</script>
 <script src="${r}assets/js/main.js" defer></script>
 </body>
 </html>`;
@@ -318,7 +329,7 @@ function productCard(r, p) {
 
 function categoryTiles(r) {
   const main = categories.slice(0, 6), extra = categories.slice(6);
-  const tile = (c, i, wide) => `<a class="cat-tile${wide ? ' cat-tile--wide' : ''} reveal" style="--d:${(i % 3) * 70}ms" href="${r}catalog/${c.slug}.html">
+  const tile = (c, i, wide) => `<a class="cat-tile${wide ? ' cat-tile--wide' : ''} reveal" data-d="${(i % 3) * 70}" href="${r}catalog/${c.slug}.html">
     <img src="${r}${catImg(c)}" alt="" loading="lazy" decoding="async">
     <span class="cat-tile__head"><span class="cat-tile__title">${c.name}</span>${I.arrow}</span>
     <span class="cat-tile__foot"><span class="cat-tile__num">${String(i + 1).padStart(2, '0')}</span>${c.lead}</span>
@@ -352,7 +363,7 @@ function techColumns(r) {
   const withPhoto = Object.keys(methods).filter((k) => methods[k].photo);
   const rest = Object.keys(methods).filter((k) => !methods[k].photo);
   return `<div class="techcols">
-  ${withPhoto.map((k, i) => `<a class="techcol reveal" style="--d:${i * 70}ms" href="${r}services.html#${k}">
+  ${withPhoto.map((k, i) => `<a class="techcol reveal" data-d="${i * 70}" href="${r}services.html#${k}">
     <span class="techcol__num">${String(i + 1).padStart(2, '0')} /</span>
     <span class="techcol__name">${methods[k].name}</span>
     <span class="techcol__short">${methods[k].short}</span>
@@ -366,7 +377,7 @@ function techColumns(r) {
 }
 
 const processBlock = () => `<ol class="process">
-  ${steps.map(([t, d], i) => `<li class="process__step reveal" style="--d:${i * 80}ms">
+  ${steps.map(([t, d], i) => `<li class="process__step reveal" data-d="${i * 80}">
     <span class="process__num">${String(i + 1).padStart(2, '0')}</span>
     <h3>${t}</h3>
     <p>${d}</p>
@@ -395,12 +406,12 @@ function caseCard(r, c, i) {
 }
 
 const clientsGrid = () => `<div class="clients">
-  ${Array.from({ length: 12 }, (_, i) => `<div class="clients__cell reveal" style="--d:${(i % 6) * 50}ms"><span>Логотип клиента</span></div>`).join('')}
+  ${Array.from({ length: 12 }, (_, i) => `<div class="clients__cell reveal" data-d="${(i % 6) * 50}"><span>Логотип клиента</span></div>`).join('')}
 </div>
 <p class="clients__note">Логотипы заказчиков публикуются после их согласования.</p>`;
 
 const advantagesBlock = () => `<div class="adv">
-  ${advantages.map(([t, d], i) => `<div class="adv__item reveal" style="--d:${(i % 3) * 80}ms">
+  ${advantages.map(([t, d], i) => `<div class="adv__item reveal" data-d="${(i % 3) * 80}">
     <span class="adv__icon">${ICON[ADV_ICONS[i]]}</span>
     <h3>${t}</h3>
     <p>${d}</p>
@@ -425,7 +436,8 @@ function ctaSection(r, { title = 'Есть задача? Давайте обсу
       </ul>
     </div>
     <form class="quote-form quote-form--dark reveal" data-quote novalidate>
-      <input type="hidden" name="source" value="Форма «Есть задача?»">
+      <input type="hidden" name="source" value="cta">
+      <label class="hp" aria-hidden="true">Оставьте поле пустым<input name="website" tabindex="-1" autocomplete="off"></label>
       ${quoteFields()}
       ${formFoot('Получить предложение')}
     </form>
@@ -500,9 +512,9 @@ function home() {
 <section class="stats" aria-label="CONCORD в цифрах">
   <div class="container stats__grid">
     <div class="stat reveal"><strong class="silver" data-count="20">20</strong><span>лет<br>на рынке</span></div>
-    <div class="stat reveal" style="--d:80ms"><strong class="silver"><span data-count="1000">1000</span>+</strong><span>реализованных<br>проектов</span></div>
-    <div class="stat reveal" style="--d:160ms"><strong class="silver">B2B</strong><span>работаем с корпоративными<br>клиентами</span></div>
-    <div class="stat reveal" style="--d:240ms"><strong class="silver">Под ключ</strong><span>от концепции<br>до производства</span></div>
+    <div class="stat reveal" data-d="80"><strong class="silver"><span data-count="1000">1000</span>+</strong><span>реализованных<br>проектов</span></div>
+    <div class="stat reveal" data-d="160"><strong class="silver">B2B</strong><span>работаем с корпоративными<br>клиентами</span></div>
+    <div class="stat reveal" data-d="240"><strong class="silver">Под ключ</strong><span>от концепции<br>до производства</span></div>
   </div>
 </section>
 
@@ -764,7 +776,7 @@ function productPage(p) {
         </dl>
         <div class="product__block">
           <h2 class="label">Доступные цвета</h2>
-          <ul class="swatches">${p.colors.map((x) => `<li><span style="--c:${x.hex}"></span>${x.name}</li>`).join('')}</ul>
+          <ul class="swatches">${p.colors.map((x) => `<li><span class="sw-${x.key}"></span>${x.name}</li>`).join('')}</ul>
           <p class="hint">Возможен подбор цвета изделия и нанесения по Pantone — уточняйте под тираж.</p>
         </div>
         <div class="product__block">
@@ -777,12 +789,13 @@ function productPage(p) {
         </div>
         <p class="hint">Стоимость зависит от тиража, технологии и количества цветов нанесения. Расчет — в течение рабочего дня.</p>
         <form class="calc quote-form" id="calc" data-quote data-calc hidden novalidate>
-          <input type="hidden" name="source" value="Карточка товара">
-          <input type="hidden" name="product" value="${esc(p.name)}">
+          <input type="hidden" name="source" value="product">
+          <input type="hidden" name="product" value="${esc(p.slug)}">
+          <label class="hp" aria-hidden="true">Оставьте поле пустым<input name="website" tabindex="-1" autocomplete="off"></label>
           <h2 class="h4">Расчет тиража: ${esc(p.name)}</h2>
           <div class="form-grid">
-            <label class="field"><span>Количество</span><input name="qty" type="number" min="${p.min}" step="1" required inputmode="numeric" placeholder="от ${p.min} шт."></label>
-            <label class="field"><span>Способ нанесения</span><select name="method">${p.methods.map((m) => `<option>${methods[m].name}</option>`).join('')}<option>Нужна консультация</option></select></label>
+            <label class="field"><span>Количество</span><input name="quantity" type="number" min="${p.min}" max="1000000" step="1" required inputmode="numeric" placeholder="от ${p.min} шт."></label>
+            <label class="field"><span>Способ нанесения</span><select name="method">${p.methods.map((m) => `<option value="${m}">${methods[m].name}</option>`).join('')}<option value="consult">Нужна консультация</option></select></label>
             <label class="field field--wide"><span>Комментарий</span><textarea name="request" rows="3" placeholder="Цвет изделия, место нанесения, сроки, упаковка"></textarea></label>
             ${fileField()}
             <label class="field"><span>Имя</span><input name="name" required autocomplete="name"></label>
@@ -821,7 +834,7 @@ ${pageHero(r, { trail: [[null, 'Услуги']], eyebrow: 'Услуги', title:
   <div class="container">
     ${sectionHead({ eyebrow: 'Полный цикл', title: 'Берем на себя весь проект', text: 'Можно заказать отдельную услугу или доверить нам проект целиком.' })}
     <div class="services-grid">
-      ${[['Подбор продукции', 'Предложим изделия под задачу, аудиторию, сроки и бюджет. Тысячи вариантов от проверенных поставщиков.'], ['Дизайн и визуализация', 'Адаптируем логотип, подготовим макет нанесения и визуализацию продукции до запуска тиража.'], ['Нанесение логотипа', 'Девять технологий нанесения — от вышивки и гравировки до полноцветной UV-печати.'], ['Индивидуальное производство', 'Разработаем и изготовим нестандартное изделие или упаковку по вашему дизайну.'], ['Упаковка и комплектация', 'Соберем наборы, вложим открытки, упакуем в фирменные коробки и пакеты.'], ['Подготовка к выдаче', 'Промаркируем, распределим по получателям и подготовим заказ к передаче.']].map(([t, d], i) => `<div class="service reveal" style="--d:${(i % 3) * 80}ms"><span>${String(i + 1).padStart(2, '0')}</span><h3>${t}</h3><p>${d}</p></div>`).join('')}
+      ${[['Подбор продукции', 'Предложим изделия под задачу, аудиторию, сроки и бюджет. Тысячи вариантов от проверенных поставщиков.'], ['Дизайн и визуализация', 'Адаптируем логотип, подготовим макет нанесения и визуализацию продукции до запуска тиража.'], ['Нанесение логотипа', 'Девять технологий нанесения — от вышивки и гравировки до полноцветной UV-печати.'], ['Индивидуальное производство', 'Разработаем и изготовим нестандартное изделие или упаковку по вашему дизайну.'], ['Упаковка и комплектация', 'Соберем наборы, вложим открытки, упакуем в фирменные коробки и пакеты.'], ['Подготовка к выдаче', 'Промаркируем, распределим по получателям и подготовим заказ к передаче.']].map(([t, d], i) => `<div class="service reveal" data-d="${(i % 3) * 80}"><span>${String(i + 1).padStart(2, '0')}</span><h3>${t}</h3><p>${d}</p></div>`).join('')}
     </div>
   </div>
 </section>

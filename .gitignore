@@ -1,2 +1,14 @@
 node_modules/
 .DS_Store
+# Сборка выполняется в CI/Docker и не хранится в репозитории
+dist/
+# Локальные данные и секреты — никогда не коммитятся
+data/
+secrets/
+.env
+.env.*
+*.sqlite
+*.sqlite-*
+*.log
+*.pem
+*.key

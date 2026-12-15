@@ -1,0 +1,105 @@
+name: Security
+
+on:
+  push:
+    branches: [claude/charming-allen-947vkp, main]
+  pull_request:
+  schedule:
+    - cron: '17 3 * * 1'   # еженедельно: новые CVE в базовом образе
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: security-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Tests, SCA, secrets, licenses, SBOM
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0          # история нужна для поиска секретов во всех коммитах
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts
+      - name: Unit, API and abuse tests
+        run: npm test
+      - name: Secret scan (tracked files + full history)
+        run: node scripts/secret-scan.mjs --history
+      - name: License allowlist
+        run: npm run security:licenses
+      - name: Dependency audit (SCA)
+        run: npm audit --audit-level=moderate
+      - name: SBOM (CycloneDX)
+        run: npm sbom --sbom-format cyclonedx > sbom.cdx.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sbom
+          path: sbom.cdx.json
+          retention-days: 90
+
+  dependency-review:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/dependency-review-action@v4
+        with:
+          fail-on-severity: moderate
+          deny-licenses: GPL-3.0, AGPL-3.0
+
+  container:
+    name: Container build, image + IaC scan, DAST
+    runs-on: ubuntu-latest
+    env:
+      TRIVY: aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build image
+        run: docker build -t concord-site:ci .
+      # Trivy запускается из образа, закреплённого по digest (а не через action с изменяемым тегом:
+      # теги trivy-action уже подменялись в supply-chain атаке).
+      - name: Trivy — misconfigurations (Dockerfile) + secrets
+        run: |
+          docker run --rm -v "$PWD:/src:ro" "$TRIVY" config --exit-code 1 --severity MEDIUM,HIGH,CRITICAL /src
+          docker run --rm -v "$PWD:/src:ro" "$TRIVY" fs --scanners secret --exit-code 1 /src
+      - name: Trivy — image vulnerabilities
+        run: |
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock "$TRIVY" \
+            image --exit-code 1 --severity HIGH,CRITICAL --ignore-unfixed concord-site:ci
+      - name: Production config must fail closed
+        run: |
+          set +e
+          docker run --rm -e PUBLIC_ORIGIN=https://example.kz concord-site:ci
+          code=$?
+          test "$code" = 78 || { echo "expected exit 78, got $code"; exit 1; }
+      - name: Start hardened container (dev mode, no Telegram)
+        run: |
+          docker run -d --name app --read-only --cap-drop ALL --security-opt no-new-privileges \
+            --tmpfs /tmp:noexec,nosuid,size=16m -v data:/data -p 127.0.0.1:8080:8080 \
+            -e NODE_ENV=development -e PUBLIC_ORIGIN=http://localhost:8080 concord-site:ci
+          for i in $(seq 1 30); do curl -sf http://localhost:8080/api/health && break; sleep 1; done
+          curl -sfI http://localhost:8080/ | grep -i '^content-security-policy:'
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/.env)" = 404
+      - name: OWASP ZAP baseline (passive DAST)
+        uses: zaproxy/action-baseline@v0.14.0
+        with:
+          target: http://localhost:8080/
+          allow_issue_writing: false
+          fail_action: false   # отчёт как артефакт; ложные срабатывания разбираются вручную
+          cmd_options: '-a'
+      - name: Container logs
+        if: always()
+        run: docker logs app 2>&1 | tail -50
